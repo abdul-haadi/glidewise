@@ -51,7 +51,7 @@ While a task runs, Glidewise sends screenshots of your screen (or of one app in 
 You need Windows 10 or 11 (x64), [Rust](https://rustup.rs), Python 3.11 or later, and the .NET SDK (for WiX 5).
 
 ```powershell
-git clone https://github.com/OWNER/glidewise
+git clone https://github.com/abdul-haadi/glidewise
 cd glidewise
 python -m venv .venv; .venv\Scripts\pip install -e .   # the brain
 cd clients\windows-app; cargo run --release              # the tray app, using the brain from .venv

@@ -42,7 +42,7 @@ from urllib.parse import urljoin, urlsplit
 
 # The public repo the releases come from. scripts/export_public.py rewrites
 # it to the repo named by --repo-url.
-FEED_REPO = "OWNER/glidewise"
+FEED_REPO = "abdul-haadi/glidewise"
 USER_AGENT = "Glidewise-update-check"
 TIMEOUT = 10.0  # seconds per connect and per read
 MANIFEST_NAME = "glidewise-update.json"

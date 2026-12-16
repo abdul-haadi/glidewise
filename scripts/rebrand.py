@@ -4,7 +4,7 @@ Glidewise is built from Freefall (MIT, https://github.com/walidboulanouar/freefa
 Run this after merging upstream changes so new text gets the same names:
 
     git fetch upstream && git merge upstream/main
-    python scripts/rebrand.py --repo OWNER/glidewise
+    python scripts/rebrand.py --repo abdul-haadi/glidewise
     git add -A && git commit -m "Rebrand upstream changes"
 
 What it changes, in every tracked text file except the ones in KEEP:
@@ -115,7 +115,7 @@ def rewrite(repo: str, dry: bool) -> tuple[int, int]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--repo", default="OWNER/glidewise", help="GitHub owner/name of this repo")
+    ap.add_argument("--repo", default="abdul-haadi/glidewise", help="GitHub owner/name of this repo")
     ap.add_argument("--dry-run", action="store_true", help="count changes without writing")
     a = ap.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", a.repo):

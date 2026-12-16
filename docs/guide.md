@@ -4,7 +4,7 @@ The full reference, carried over from Glidewise. It was written for the Mac app,
 
 ## Install
 
-macOS 14 or later. Windows and Linux are in preview: a Windows MSI (not signed yet) and a Linux AppImage are on the [releases page](https://github.com/OWNER/glidewise/releases).
+macOS 14 or later. Windows and Linux are in preview: a Windows MSI (not signed yet) and a Linux AppImage are on the [releases page](https://github.com/abdul-haadi/glidewise/releases).
 
 One line in Terminal (checks the SHA-256 before it installs anything, no sudo):
 
@@ -16,7 +16,7 @@ Homebrew is not published yet. Use the one-line installer or the DMG above.
 From source (needs the Command Line Tools, `xcode-select --install`, no Xcode, and Python 3.11+ or [uv](https://docs.astral.sh/uv/)):
 
 ```bash
-git clone https://github.com/OWNER/glidewise && cd freefall
+git clone https://github.com/abdul-haadi/glidewise && cd freefall
 make app                      # Python brain in .venv + Glidewise.app, one command
 open app/build/Glidewise.app
 ```
@@ -415,7 +415,7 @@ Report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
 
 **The app says it cannot find its brain.** Run `make app` in the Glidewise folder (it records where the brain lives), then click Retry. `make doctor` explains anything else that is missing.
 
-**Windows or Linux?** In preview. Glidewise runs on macOS 14 or later, and v0.2.0 adds a Windows preview (an MSI installer, not signed yet) and a Linux preview (an AppImage for X11 and Wayland), on the [releases page](https://github.com/OWNER/glidewise/releases). Both still need more testing on real machines, so expect rough edges and please report what you find.
+**Windows or Linux?** In preview. Glidewise runs on macOS 14 or later, and v0.2.0 adds a Windows preview (an MSI installer, not signed yet) and a Linux preview (an AppImage for X11 and Wayland), on the [releases page](https://github.com/abdul-haadi/glidewise/releases). Both still need more testing on real machines, so expect rough edges and please report what you find.
 
 ## Roadmap
 

@@ -138,7 +138,7 @@ mod tests {
 
     #[test]
     fn only_github_pages_open() {
-        assert!(safe_page("https://github.com/OWNER/glidewise/releases"));
+        assert!(safe_page("https://github.com/abdul-haadi/glidewise/releases"));
         assert!(!safe_page("http://github.com/x"));
         assert!(!safe_page("https://evil.example/github.com/"));
     }
