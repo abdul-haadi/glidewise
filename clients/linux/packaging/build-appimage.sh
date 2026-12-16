@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Freefall-x86_64.AppImage: the Linux client plus the brain on a
+# Build Glidewise-x86_64.AppImage: the Linux client plus the brain on a
 # standalone CPython, in one file. Builds only; never uploads or publishes.
 #
 #   clients/linux/packaging/build-appimage.sh [--no-pipewire]
@@ -9,13 +9,13 @@
 # pinned and checked against its SHA-256 before use; the brain's Python
 # dependencies are the exact pins in pyproject.toml, wheels only.
 #
-# Output: .scratch/appimage/Freefall-x86_64.AppImage
+# Output: .scratch/appimage/Glidewise-x86_64.AppImage
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 OUT="$ROOT/.scratch/appimage"
 CACHE="$OUT/cache"
-APPDIR="$OUT/Freefall.AppDir"
+APPDIR="$OUT/Glidewise.AppDir"
 FEATURES="--features pipewire"
 [ "${1:-}" = "--no-pipewire" ] && FEATURES=""
 
@@ -98,6 +98,6 @@ RUNTIME_PATH=$(fetch "$RUNTIME")
 chmod +x "$TOOL_PATH"
 # --appimage-extract-and-run: no FUSE needed on build machines.
 ARCH=x86_64 "$TOOL_PATH" --appimage-extract-and-run --runtime-file "$RUNTIME_PATH" --no-appstream \
-  "$APPDIR" "$OUT/Freefall-x86_64.AppImage"
-sha256sum "$OUT/Freefall-x86_64.AppImage"
-echo "built $OUT/Freefall-x86_64.AppImage (not published)"
+  "$APPDIR" "$OUT/Glidewise-x86_64.AppImage"
+sha256sum "$OUT/Glidewise-x86_64.AppImage"
+echo "built $OUT/Glidewise-x86_64.AppImage (not published)"

@@ -1,6 +1,6 @@
 //! History: tasks by day, each executed line with its six clocks (See, Send,
 //! Think, Act, App, Check, from `clock.report`), as on macOS (AppState's
-//! TaskRecord and TaskBook). Kept in `%APPDATA%\Freefall\history.json`,
+//! TaskRecord and TaskBook). Kept in `%APPDATA%\Glidewise\history.json`,
 //! the newest 300 tasks.
 
 use std::path::Path;

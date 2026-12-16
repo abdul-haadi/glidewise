@@ -49,11 +49,11 @@ class Executor:
             res.error = "element commands need a client with an element table"
             return res
         if cmd.verb == "open" and self.live:
-            # Opening apps and folders is done by the Freefall app client.
-            res.error = "open needs the Freefall app client"
+            # Opening apps and folders is done by the Glidewise app client.
+            res.error = "open needs the Glidewise app client"
             return res
         if cmd.verb == "copy" and self.live:
-            res.error = "copy needs the Freefall app client"
+            res.error = "copy needs the Glidewise app client"
             return res
         if cmd.verb not in INPUT_VERBS:
             res.posted_t = self.clock.now()

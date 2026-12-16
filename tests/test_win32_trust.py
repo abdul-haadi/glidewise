@@ -1,4 +1,4 @@
-"""Windows: who may own and write a file Freefall runs (the Codex CLI), the
+"""Windows: who may own and write a file Glidewise runs (the Codex CLI), the
 running apps app notes offer, and the Windows app's wording. Real ACLs on this
 machine; skipped elsewhere."""
 
@@ -56,4 +56,4 @@ def test_the_windows_app_names_its_own_settings(monkeypatch):
     assert "Settings > Models" in str(MissingKey("openai", "OPENAI_API_KEY"))
     monkeypatch.setenv(app_words.PLATFORM_ENV, "windows")
     assert "Settings > API keys" in str(MissingKey("openai", "OPENAI_API_KEY"))
-    assert app_words.app_name() == "the Freefall app"
+    assert app_words.app_name() == "the Glidewise app"

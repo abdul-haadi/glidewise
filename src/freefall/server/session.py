@@ -625,7 +625,7 @@ class Session:
                     await self.emit(
                         "error",
                         code="audio",
-                        message=f"That push to talk ran past {MAX_TALK_S} s, the most Freefall transcribes at a "
+                        message=f"That push to talk ran past {MAX_TALK_S} s, the most Glidewise transcribes at a "
                         "time. Nothing was sent. Say it in shorter parts, or type it.",
                     )
                     return
@@ -1094,7 +1094,7 @@ class Session:
                 await self.fresh()
                 frame = self.ring.newest() or await self.ring.wait_first()
                 if frame is None:
-                    raise instant.InstantError("No screen frame yet: Freefall needs Screen Recording to act.")
+                    raise instant.InstantError("No screen frame yet: Glidewise needs Screen Recording to act.")
                 lines = instant.plan(intent, frame.width, frame.height, self.pointer_px(frame))
                 b = self.brain(decider=decider, model=NoModel())
                 await self.publish_tasks()
@@ -1291,7 +1291,7 @@ class Session:
                 await self.label("Listening")
 
     async def insert_answer(self, text):
-        """Type an answer Freefall gave into the focused field: one `type`
+        """Type an answer Glidewise gave into the focused field: one `type`
         line through the same path as MCP act (safety gate, current mode,
         client acknowledgement). Runs as the session job so Stop cancels it."""
         if not isinstance(text, str):

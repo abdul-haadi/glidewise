@@ -22,12 +22,12 @@ app notes, updates, and brain launch and supervision.
   transparent, click-through, topmost overlay webview per monitor for the companion, the
   confirmation pill and guide drawing. It is kept out of capture with
   `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`.
-- Platform-neutral logic ported from Swift `FreefallCore` into `clients/core` (onboarding
+- Platform-neutral logic ported from Swift `GlidewiseCore` into `clients/core` (onboarding
   flow, disclosure, reconnect policy, shortcuts, memory, update check), so the Linux client can
   share it later.
-- Storage: settings and history under `%APPDATA%\Freefall`, logs under
-  `%LOCALAPPDATA%\Freefall`, API keys in Credential Manager (`CredWriteW`, target
-  `ai.freefall.app/<ENV>`).
+- Storage: settings and history under `%APPDATA%\Glidewise`, logs under
+  `%LOCALAPPDATA%\Glidewise`, API keys in Credential Manager (`CredWriteW`, target
+  `ai.glidewise.app/<ENV>`).
 
 ## Milestones
 
@@ -85,7 +85,7 @@ Each milestone ends with a run on this PC, not only type-checks.
   color, keep, width, speed, straight; limits are 24 drawings and 8 kept, fading after 6 s. One Esc clears the drawings
   (`draw.event` cleared) and silences speech; it is counted by the session's own hook monitor, because `Monitor` has a
   single process-wide sink and a second monitor would steal Esc twice from the session. Full screen captures the
-  pointer's display. All Freefall windows are kept out of capture. Tray item: "Show the overlay demo". Not done:
+  pointer's display. All Glidewise windows are kept out of capture. Tray item: "Show the overlay demo". Not done:
   clicking a drawing to dismiss it (the overlay is click-through), drawings following a moving window or element,
   SF Symbol icons, and overlays for monitors plugged in after launch.
 - **M6 done.**
@@ -110,8 +110,8 @@ Each milestone ends with a run on this PC, not only type-checks.
   - **History:** a window from the tray or popover. Tasks are grouped by day with search. Each line shows its six
     clocks from `clock.report` (See/Send/Think/Act/App/Check), plus notes and what was said. Replay re-plans a task as
     a dry run and sends `input.text.append` with `replay:true`, so the brain never remembers it. Copy log and Clear are
-    there too. Kept in `%APPDATA%\Freefall\history.json`, newest 300.
-  - **Memory:** a port of `MemoryStore` in `%USERPROFILE%\.freefall\memory.json`. It keeps only user-started tasks,
+    there too. Kept in `%APPDATA%\Glidewise\history.json`, newest 300.
+  - **Memory:** a port of `MemoryStore` in `%USERPROFILE%\.glidewise\memory.json`. It keeps only user-started tasks,
     stated preferences, never secrets, and never the practice run or replays. `memory.set` goes out on connect and
     after each change. Settings > Privacy shows it and has a Forget button.
   - **Notes for one app:** Settings > Privacy, through the brain's `notes --json list/add/remove`. Apps are picked by
@@ -128,7 +128,7 @@ Each milestone ends with a run on this PC, not only type-checks.
     - `_win32.trusted_path()`: owner and ACL check, verified with real ACLs. Everyone/Users write is refused; own
       files, Program Files and System32 are trusted. This re-enables the ChatGPT plan (Codex CLI: `codex.exe` or
       `codex.cmd` in npm, scoop or user folders).
-    - `app_words.py`: the Windows app sets `FREEFALL_APP_PLATFORM=windows`, so messages say "Settings > API keys" and
+    - `app_words.py`: the Windows app sets `GLIDEWISE_APP_PLATFORM=windows`, so messages say "Settings > API keys" and
       "this PC".
     - New `tests/test_win32_trust.py`; the old no-ownership test now models a platform without POSIX or Windows checks.
   - **App updates:** Settings > About has Check, Download and install, Check daily (opt-in), Roll back, and Release
@@ -136,9 +136,9 @@ Each milestone ends with a run on this PC, not only type-checks.
     manifest names one, keeps each installer for rollback, then runs msiexec and restarts. Verified end to end with
     `tests/fake_github.py`: available, downloaded with progress, a wrong key refused, and no key in this build means
     `no_key`.
-  - **MSI:** ships `bin\Freefall.exe`. It adds a Start menu shortcut, a WebView2 launch condition and
+  - **MSI:** ships `bin\Glidewise.exe`. It adds a Start menu shortcut, a WebView2 launch condition and
     `AllowDowngrades` (rollback), and installs the brain with on-device speech (`[local-stt]`; `-NoLocalSpeech` to
-    leave it out). Built: `out\Freefall-0.2.0-x64.msi`, 94 MB.
+    leave it out). Built: `out\Glidewise-0.2.0-x64.msi`, 94 MB.
   - **Fixes found by building:**
     - `RUSTFLAGS` broke on a checkout path with a space; now `CARGO_ENCODED_RUSTFLAGS`.
     - The tray app built in Tauri dev mode, which embedded the crate folder; now `custom-protocol`.
@@ -147,11 +147,11 @@ Each milestone ends with a run on this PC, not only type-checks.
   - **Pre-existing on this PC:** `test_msi_paths` and `test_msi_rustflags` can't run here, because the PowerShell
     execution policy is unset and so blocks scripts. They fail the same way without these changes.
   - **Install test (installed MSI, driven through UI Automation):**
-    - It installs to `C:\Program Files\Freefall` and adds a Start menu entry.
+    - It installs to `C:\Program Files\Glidewise` and adds a Start menu entry.
     - It runs the bundled brain (`brain\python\python.exe`) on 127.0.0.1:8765.
     - Onboarding works through every step, and the practice dry run plans and touches nothing.
     - The popover runs tasks.
-    - Screenshots can't see Freefall's windows: they are excluded from capture by design, as on macOS. Test them
+    - Screenshots can't see Glidewise's windows: they are excluded from capture by design, as on macOS. Test them
       through UI Automation instead (WebView2 exposes the page).
     - **Fixed:**
       - The popover's Settings and History buttons opened an empty window. A webview built inside a sync command
@@ -166,7 +166,7 @@ Each milestone ends with a run on this PC, not only type-checks.
         - `open "App"` makes the opened app the target (`Input::opened_app`, matched by image path:
           `open::image_matches`).
         - Keys go to whichever of those came last. A link or folder clears it.
-        - Never Freefall's own windows, and never an app that has exited.
+        - Never Glidewise's own windows, and never an app that has exited.
         - Element lines still need a chosen app.
         - Tested by `background_without_a_chosen_app_acts_where_it_clicks_and_what_it_opens`, and live with
           `examples/bg_check.rs` (opened Notepad and typed into it in the background).
@@ -193,9 +193,9 @@ Each milestone ends with a run on this PC, not only type-checks.
       - Still open:
         - "crew" is too far from "Claude" to match.
         - An instant `open` that finds nothing stops instead of asking the model.
-- Follow-up: the brain's notes say "Freefall.app" and "Settings > Models" (Mac wording) on Windows too.
+- Follow-up: the brain's notes say "Glidewise.app" and "Settings > Models" (Mac wording) on Windows too.
 
-Run the app: `cd clients\windows-app; cargo build` and start `target\debug\Freefall.exe`. It finds the brain in the repo's
+Run the app: `cd clients\windows-app; cargo build` and start `target\debug\Glidewise.exe`. It finds the brain in the repo's
 `.venv`.
 
 ## Known Windows-specific traps

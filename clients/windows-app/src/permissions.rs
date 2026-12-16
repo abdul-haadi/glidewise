@@ -1,6 +1,6 @@
 //! The onboarding permissions page on Windows. Windows has no Accessibility or
 //! Screen Recording prompt for desktop apps, so the page checks what can
-//! actually block Freefall:
+//! actually block Glidewise:
 //! - screen capture works (a local test grab; nothing is sent anywhere),
 //! - the microphone privacy switches allow desktop apps (for push to talk),
 //! - and it says plainly that windows running as administrator are out of
@@ -88,9 +88,9 @@ pub fn checks() -> Vec<Check> {
             ok: capture.is_ok(),
             detail: match capture {
                 Ok(d) => format!(
-                    "Works ({d}). While Freefall shares your screen, Windows draws a yellow border around it."
+                    "Works ({d}). While Glidewise shares your screen, Windows draws a yellow border around it."
                 ),
-                Err(e) => format!("Freefall could not capture the screen: {e}. Windows 10 version 1903 or later is needed."),
+                Err(e) => format!("Glidewise could not capture the screen: {e}. Windows 10 version 1903 or later is needed."),
             },
             fix: None,
         },
@@ -109,7 +109,7 @@ pub fn checks() -> Vec<Check> {
             id: "admin",
             name: "Apps run as administrator",
             ok: true,
-            detail: "Windows keeps Freefall out of windows that run as administrator: it cannot act in them, and Esc twice does not reach it while one is in front. Click another window first.".into(),
+            detail: "Windows keeps Glidewise out of windows that run as administrator: it cannot act in them, and Esc twice does not reach it while one is in front. Click another window first.".into(),
             fix: None,
         },
     ]

@@ -1,9 +1,9 @@
 //! API keys in Windows Credential Manager (the Keychain's counterpart).
-//! One generic credential per key, target `ai.freefall.app/<ENV NAME>`,
+//! One generic credential per key, target `ai.glidewise.app/<ENV NAME>`,
 //! persisted for this user on this PC only (`CRED_PERSIST_LOCAL_MACHINE`).
 //! Values never go to files, logs, arguments or the WebSocket.
 
-pub const TARGET_PREFIX: &str = "ai.freefall.app/";
+pub const TARGET_PREFIX: &str = "ai.glidewise.app/";
 
 pub fn target(account: &str) -> String {
     format!("{TARGET_PREFIX}{account}")
@@ -84,7 +84,7 @@ mod imp {
 
 pub fn write(account: &str, secret: &str) -> Result<(), String> {
     if !allowed(account) {
-        return Err(format!("{account} is not a key Freefall uses"));
+        return Err(format!("{account} is not a key Glidewise uses"));
     }
     let s = secret.trim();
     if s.is_empty() {
@@ -102,7 +102,7 @@ pub fn read(account: &str) -> Option<String> {
 
 pub fn delete(account: &str) -> Result<(), String> {
     if !allowed(account) {
-        return Err(format!("{account} is not a key Freefall uses"));
+        return Err(format!("{account} is not a key Glidewise uses"));
     }
     imp::delete(account)
 }
@@ -121,7 +121,7 @@ mod tests {
         assert!(!allowed("PATH"));
         assert!(write("PATH", "x").is_err());
         assert_eq!(read("PATH"), None);
-        assert_eq!(target("OPENAI_API_KEY"), "ai.freefall.app/OPENAI_API_KEY");
+        assert_eq!(target("OPENAI_API_KEY"), "ai.glidewise.app/OPENAI_API_KEY");
     }
 
     /// Writes a real credential; runs on Windows only and cleans up.

@@ -1,6 +1,6 @@
 "use strict";
 // One overlay per monitor: the companion (follows the pointer, flies to where
-// a line is about to act, shows the label and what Freefall says) and the
+// a line is about to act, shows the label and what Glidewise says) and the
 // model's drawings. Click-through and kept out of screen capture by the app.
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;

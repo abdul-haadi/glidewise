@@ -8,7 +8,7 @@ Same boundary as the ChatGPT plan provider (providers/chatgpt.py):
   (never empty, relative or current-folder entries), and run only if
   `trusted_executable` passes, with a trimmed environment (no API keys) and the
   home folder as working folder.
-- Freefall never reads, copies or opens another tool's credential files or
+- Glidewise never reads, copies or opens another tool's credential files or
   tokens; the CLI keeps its own state. The output is reduced to a category and
   dropped (it can hold an email address or a masked key).
 
@@ -16,7 +16,7 @@ Only a ChatGPT sign-in can be used as a model today (`chatgpt:`). Anthropic's
 terms do not let other apps route requests through a Claude Free, Pro, Max or
 Ultra plan, so a signed-in Claude Code leads to an Anthropic API key instead.
 There is no Antigravity route yet. Kept in step with
-app/Sources/FreefallCore/AgentAccounts.swift.
+app/Sources/GlidewiseCore/AgentAccounts.swift.
 """
 
 from __future__ import annotations
@@ -80,7 +80,7 @@ class AgentCLI:
     binary: str
     args: tuple[str, ...]
     account: str  # what the account is called
-    route: str  # what using it means in Freefall
+    route: str  # what using it means in Glidewise
     classify: Callable[[int, str], str]
 
 
@@ -194,7 +194,7 @@ def detect(
 
 
 def summary(found: dict[str, str]) -> list[str]:
-    """Plain lines for `freefall doctor`: what is signed in and what Freefall does with it."""
+    """Plain lines for `freefall doctor`: what is signed in and what Glidewise does with it."""
     words = {
         SIGNED_IN: "signed in",
         API_KEY_ONLY: "signed in with an API key",

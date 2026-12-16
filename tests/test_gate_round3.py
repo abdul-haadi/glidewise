@@ -66,7 +66,7 @@ async def replay(
     task. `on_cmd(ws, cmd, ran)` runs after each command is acknowledged.
     Returns (lines run, confirmations); every confirmation is refused. With
     `until_ran`, returns as soon as that line ran."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": step_done}))
+    monkeypatch.setenv("GLIDEWISE_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": step_done}))
     planner = FakeProvider(script=script, delay_s=delay_s)
     monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
     ran, asked = [], []

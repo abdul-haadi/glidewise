@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:freefall:protocol:v1",
-  "title": "Freefall client-brain protocol v1",
+  "title": "Glidewise client-brain protocol v1",
   "description": "One WebSocket per session. Text frames carry one JSON envelope each and validate against this schema. Binary frames carry media (see x-media). Every client (macOS, Windows, Linux) and the brain are checked against this file by tests.",
   "x-version": 1,
   "x-endpoint": {
@@ -150,7 +150,7 @@
         "platform": {"enum": ["macos", "windows", "linux"], "description": "The keyboard the planner writes for: ctrl shortcuts on windows and linux, cmd on macos. Absent: the brain assumes its own OS."},
         "app_notes": {"type": "boolean"}
       },
-      "examples": [{"client": "Freefall.app/0.2", "displays": [{"id": 1, "width_pt": 1512, "height_pt": 982, "scale": 2, "origin": [0, 0]}], "modes": ["dry-run"], "mode": "dry-run", "input_backend": "dry-run", "capabilities": ["ax.query", "ax.elements", "live", "voice.out"]}]
+      "examples": [{"client": "Glidewise.app/0.2", "displays": [{"id": 1, "width_pt": 1512, "height_pt": 982, "scale": 2, "origin": [0, 0]}], "modes": ["dry-run"], "mode": "dry-run", "input_backend": "dry-run", "capabilities": ["ax.query", "ax.elements", "live", "voice.out"]}]
     },
     "Display": {
       "x-swift": "DisplayInfo", "x-direction": "client-to-brain",

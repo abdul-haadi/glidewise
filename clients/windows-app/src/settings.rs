@@ -1,4 +1,4 @@
-//! App settings: one JSON file, `%APPDATA%\Freefall\settings.json`.
+//! App settings: one JSON file, `%APPDATA%\Glidewise\settings.json`.
 //! Defaults match the macOS app. Unknown or missing fields fall back to the
 //! default, so an older or newer file never stops the app from starting.
 
@@ -42,7 +42,7 @@ pub struct Settings {
     pub speech_model: String,
     pub update_daily: bool,
     pub onboarded: bool,
-    /// Private mode: the executable name of the one app Freefall sees ("" = full screen).
+    /// Private mode: the executable name of the one app Glidewise sees ("" = full screen).
     pub private_app: String,
     /// The companies named in the disclosure the user accepted.
     pub consent: Consent,
@@ -78,7 +78,7 @@ impl Default for Settings {
             drive_consent: false,
             confirm_risky: true,
             // Longer than the Mac's 3 s: on Windows the pill opens beside where
-            // Freefall acts, often away from where the user is looking.
+            // Glidewise acts, often away from where the user is looking.
             countdown: 10,
             show_buddy: true,
             follow_cursor: true,
@@ -182,13 +182,13 @@ impl Settings {
     }
 }
 
-/// `%APPDATA%\Freefall` (roaming: settings, history), `%LOCALAPPDATA%\Freefall` (logs).
+/// `%APPDATA%\Glidewise` (roaming: settings, history), `%LOCALAPPDATA%\Glidewise` (logs).
 pub fn roaming_dir() -> PathBuf {
-    std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("Freefall")
+    std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("Glidewise")
 }
 
 pub fn local_dir() -> PathBuf {
-    std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("Freefall")
+    std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("Glidewise")
 }
 
 pub fn settings_path() -> PathBuf {

@@ -2,7 +2,7 @@
 //! finds a newer release, verifies its signed manifest (Ed25519, key shipped
 //! in this build) and the installer's SHA-256 (src/freefall/update.py). The
 //! app then checks the MSI's Authenticode publisher when the manifest names
-//! one, runs it (a major upgrade, which restarts Freefall), and keeps the
+//! one, runs it (a major upgrade, which restarts Glidewise), and keeps the
 //! installer of the running version so a rollback is possible.
 //!
 //! Nothing here runs on its own: the user asks ("Check for updates"), or turns
@@ -49,15 +49,15 @@ pub fn safe_page(url: &str) -> bool {
     url.starts_with("https://github.com/") && !url.contains(char::is_whitespace) && url.len() < 300
 }
 
-/// `<LOCALAPPDATA>\Freefall\Updates`: downloads, and the installers kept for rollback.
+/// `<LOCALAPPDATA>\Glidewise\Updates`: downloads, and the installers kept for rollback.
 pub fn dir() -> PathBuf {
     crate::settings::local_dir().join("Updates")
 }
 
-/// The installer kept for a version (`Freefall-<v>-x64.msi`), if any.
+/// The installer kept for a version (`Glidewise-<v>-x64.msi`), if any.
 pub fn kept(version: &str) -> Option<PathBuf> {
     let ok = !version.is_empty() && version.chars().all(|c| c.is_ascii_digit() || c == '.');
-    let p = dir().join(format!("Freefall-{version}-x64.msi"));
+    let p = dir().join(format!("Glidewise-{version}-x64.msi"));
     (ok && p.is_file()).then_some(p)
 }
 
@@ -68,7 +68,7 @@ pub fn kept_versions() -> Vec<String> {
             it.filter_map(|e| e.ok())
                 .filter_map(|e| {
                     let n = e.file_name().to_string_lossy().into_owned();
-                    n.strip_prefix("Freefall-")?.strip_suffix("-x64.msi").map(str::to_string)
+                    n.strip_prefix("Glidewise-")?.strip_suffix("-x64.msi").map(str::to_string)
                 })
                 .collect()
         })
@@ -119,7 +119,7 @@ pub fn signed_by(msi: &Path, publisher: &str) -> Result<(), String> {
     }
 }
 
-/// Does a certificate subject ("CN=Freefall, O=..., C=...") name `publisher` as its CN?
+/// Does a certificate subject ("CN=Glidewise, O=..., C=...") name `publisher` as its CN?
 pub fn subject_names(subject: &str, publisher: &str) -> bool {
     subject.split(',').map(str::trim).any(|p| p.strip_prefix("CN=").is_some_and(|cn| cn.trim_matches('"') == publisher))
 }
@@ -138,7 +138,7 @@ mod tests {
 
     #[test]
     fn only_github_pages_open() {
-        assert!(safe_page("https://github.com/walidboulanouar/freefall/releases"));
+        assert!(safe_page("https://github.com/OWNER/glidewise/releases"));
         assert!(!safe_page("http://github.com/x"));
         assert!(!safe_page("https://evil.example/github.com/"));
     }
@@ -153,9 +153,9 @@ mod tests {
 
     #[test]
     fn publisher_is_the_certificate_cn() {
-        assert!(subject_names("CN=Freefall, O=Freefall, C=US", "Freefall"));
-        assert!(subject_names("CN=\"Freefall\", O=x", "Freefall"));
-        assert!(!subject_names("CN=Freefall Evil, O=Freefall", "Freefall"));
-        assert!(!subject_names("O=Freefall", "Freefall"));
+        assert!(subject_names("CN=Glidewise, O=Glidewise, C=US", "Glidewise"));
+        assert!(subject_names("CN=\"Glidewise\", O=x", "Glidewise"));
+        assert!(!subject_names("CN=Glidewise Evil, O=Glidewise", "Glidewise"));
+        assert!(!subject_names("O=Glidewise", "Glidewise"));
     }
 }

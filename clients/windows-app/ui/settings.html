@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Freefall Settings</title>
+<title>Glidewise Settings</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -10,7 +10,7 @@
 <header class="top">
   <img src="icon.png" alt="" width="32" height="32">
   <div>
-    <h1>Freefall</h1>
+    <h1>Glidewise</h1>
     <p class="muted" id="version"></p>
   </div>
 </header>
@@ -118,7 +118,7 @@
         <span class="grow">Memory<br><span class="muted small">Your recent tasks and stated preferences ("remember that I use Edge") go with your requests so the model knows them. Kept only on this PC; never passwords or keys.</span></span>
       </label>
       <div class="field">
-        <span>What Freefall remembers</span>
+        <span>What Glidewise remembers</span>
         <ul id="memory-list" class="small"></ul>
         <div><button type="button" id="memory-clear">Forget everything</button></div>
       </div>
@@ -138,7 +138,7 @@
 
   <section aria-labelledby="h-keys">
     <h2 id="h-keys">API keys</h2>
-    <p class="muted small">Saved in Windows Credential Manager for your account on this PC. Freefall hands a key only to the brain it starts itself, as an environment variable, never in a file or log.</p>
+    <p class="muted small">Saved in Windows Credential Manager for your account on this PC. Glidewise hands a key only to the brain it starts itself, as an environment variable, never in a file or log.</p>
     <div class="card" id="keys"></div>
   </section>
 
@@ -150,7 +150,7 @@
         <span class="grow">Allow Drive mode<br><span class="muted small">Drive uses your real mouse and keyboard, in any app. Touching the mouse or keyboard takes over at once; press Esc twice to stop everything. Without this, Drive runs as Background.</span></span>
       </label>
       <div class="row">
-        <label for="countdown" class="grow">Time to answer a confirmation<br><span class="muted small">Before sending, deleting, paying or entering a password, Freefall asks. No answer in time means no.</span></label>
+        <label for="countdown" class="grow">Time to answer a confirmation<br><span class="muted small">Before sending, deleting, paying or entering a password, Glidewise asks. No answer in time means no.</span></label>
         <select id="countdown"></select>
       </div>
     </div>
@@ -161,11 +161,11 @@
     <div class="card">
       <label class="row toggle">
         <input type="checkbox" id="login">
-        <span class="grow">Open at login<br><span class="muted small">Starts Freefall in the tray when you sign in to Windows.</span></span>
+        <span class="grow">Open at login<br><span class="muted small">Starts Glidewise in the tray when you sign in to Windows.</span></span>
       </label>
       <label class="row toggle">
         <input type="checkbox" id="show-buddy">
-        <span class="grow">Show the companion<br><span class="muted small">A dot next to your pointer that shows what Freefall is doing and flies to where it is about to act.</span></span>
+        <span class="grow">Show the companion<br><span class="muted small">A dot next to your pointer that shows what Glidewise is doing and flies to where it is about to act.</span></span>
       </label>
       <div class="row">
         <span class="grow">Setup<br><span class="muted small">The first-run steps: model and key, what is sent, Windows checks, voice, practice.</span></span>
@@ -178,7 +178,7 @@
     <h2 id="h-about">About and updates</h2>
     <div class="card">
       <div class="row">
-        <span class="grow">Freefall <span id="about-version"></span><br><span class="muted small" id="update-status">Updates are checked only when you ask, or daily if you turn that on.</span></span>
+        <span class="grow">Glidewise <span id="about-version"></span><br><span class="muted small" id="update-status">Updates are checked only when you ask, or daily if you turn that on.</span></span>
         <button type="button" id="update-check">Check for updates</button>
       </div>
       <div class="row" id="update-avail" hidden>

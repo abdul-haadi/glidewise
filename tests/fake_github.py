@@ -25,11 +25,11 @@ from urllib.parse import urlsplit
 
 from freefall.update import FEED_REPO as REPO  # the one place the feed repo is named
 
-MANIFEST = "freefall-update.json"
+MANIFEST = "glidewise-update.json"
 NAMES = {
-    "macos-arm64": "Freefall-macOS.dmg",
-    "windows-x64": "Freefall-windows-x64.msi",
-    "linux-x86_64": "Freefall-linux-x86_64.AppImage",
+    "macos-arm64": "Glidewise-macOS.dmg",
+    "windows-x64": "Glidewise-windows-x64.msi",
+    "linux-x86_64": "Glidewise-linux-x86_64.AppImage",
 }
 
 

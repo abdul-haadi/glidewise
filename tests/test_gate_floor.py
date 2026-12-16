@@ -70,7 +70,7 @@ async def replay(monkeypatch, elements, script, task, risk, platform="macos"):
     """Run `task` with the fake planner writing `script`; every risk question
     scores `risk`. Returns (lines the client ran, confirm requests), refusing
     every confirmation."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", f'{{"risk": {score(risk)}, "step_done": 1.0}}')
+    monkeypatch.setenv("GLIDEWISE_FAKE_ANSWERS", f'{{"risk": {score(risk)}, "step_done": 1.0}}')
     planner = FakeProvider(script=[script])
     monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
     ran, asked = [], []

@@ -245,8 +245,8 @@ def test_openai_transcription_language(monkeypatch, tmp_path, setting, expected)
     from freefall.audio import stt as stt_mod
     from freefall.config import load_config
 
-    monkeypatch.delenv("FREEFALL_STT_LANGUAGE", raising=False)
-    monkeypatch.delenv("FREEFALL_OPENAI_BASE_URL", raising=False)
+    monkeypatch.delenv("GLIDEWISE_STT_LANGUAGE", raising=False)
+    monkeypatch.delenv("GLIDEWISE_OPENAI_BASE_URL", raising=False)
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     config_file = tmp_path / "config.toml"
     config_file.write_text(setting, encoding="utf-8")

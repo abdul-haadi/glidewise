@@ -1,4 +1,4 @@
-"""Freefall MCP tools. The app is the only live input backend."""
+"""Glidewise MCP tools. The app is the only live input backend."""
 
 import asyncio
 import hmac
@@ -23,9 +23,9 @@ Mode = Literal["dry-run", "background", "drive", "guide"]
 
 class LocalHTTP(FastMCP):
     def streamable_http_app(self):
-        token = os.environ.get("FREEFALL_MCP_TOKEN", "")
+        token = os.environ.get("GLIDEWISE_MCP_TOKEN", "")
         if len(token) < 32 or not token.isascii() or not token.isprintable() or " " in token:
-            raise ValueError("Set FREEFALL_MCP_TOKEN to a random token (32+ printable ASCII characters, no spaces)")
+            raise ValueError("Set GLIDEWISE_MCP_TOKEN to a random token (32+ printable ASCII characters, no spaces)")
         expected = ("Bearer " + token).encode()
         app = super().streamable_http_app()
 
@@ -78,7 +78,7 @@ class Bridge:
         return reader, writer, token
 
     async def call(self, op, **args):
-        path = socket_path(int(os.getenv("FREEFALL_PORT", "8765")))
+        path = socket_path(int(os.getenv("GLIDEWISE_PORT", "8765")))
         conn = None
         if sys.platform == "win32":
             conn = await self._open_windows(path)
@@ -171,7 +171,7 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
     @m.tool()
     async def freefall_point(instruction: str) -> list[str]:
         """Hand one short mouse step, e.g. 'Click the "Apply" button', to the pointer lane (Dexter).
-        Its clicks, moves and scrolls run through safety in the current mode. Needs FREEFALL_POINTER
+        Its clicks, moves and scrolls run through safety in the current mode. Needs GLIDEWISE_POINTER
         and a client capturing one target app."""
         quoted = instruction.replace("\\", "\\\\").replace('"', '\\"')
         return await bridge.call("act", lines=[f'point "{quoted}"'])

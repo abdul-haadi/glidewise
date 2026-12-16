@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Freefall</title>
+<title>Glidewise</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="popover.css">
 </head>
@@ -10,7 +10,7 @@
 <header class="bar">
   <img src="icon.png" alt="" width="20" height="20">
   <div class="grow">
-    <div class="title">Freefall</div>
+    <div class="title">Glidewise</div>
     <div class="muted small" id="status-line" role="status">Checking…</div>
   </div>
   <span class="dot" id="dot" aria-hidden="true"></span>
@@ -19,7 +19,7 @@
 </header>
 
 <section class="consent card" id="consent" hidden aria-labelledby="consent-h">
-  <h2 id="consent-h">What Freefall sends</h2>
+  <h2 id="consent-h">What Glidewise sends</h2>
   <p id="consent-text"></p>
   <p class="muted small">Esc twice stops everything. Touching the mouse or keyboard takes over in Drive mode.</p>
   <div class="actions">
@@ -37,7 +37,7 @@
   </div>
   <label class="scope">
     <span class="muted small">Sees</span>
-    <select id="scope" aria-label="What Freefall sees"></select>
+    <select id="scope" aria-label="What Glidewise sees"></select>
   </label>
   <label class="live-row">
     <input type="checkbox" id="live" role="switch">
@@ -48,13 +48,13 @@
 <section class="card transcript" id="transcript" hidden aria-live="polite" aria-label="Live transcript"></section>
 
 <form id="ask" class="ask">
-  <label for="text" class="sr">What should Freefall do?</label>
-  <textarea id="text" rows="2" placeholder="What should Freefall do?" autocomplete="off" spellcheck="true"></textarea>
+  <label for="text" class="sr">What should Glidewise do?</label>
+  <textarea id="text" rows="2" placeholder="What should Glidewise do?" autocomplete="off" spellcheck="true"></textarea>
   <button type="submit" class="primary" id="send">Send</button>
 </form>
 
 <section class="confirm card" id="confirm" hidden aria-live="assertive">
-  <div><strong>Freefall wants to</strong> <span id="confirm-summary"></span></div>
+  <div><strong>Glidewise wants to</strong> <span id="confirm-summary"></span></div>
   <div class="bar-track"><div class="bar-fill" id="confirm-bar"></div></div>
   <div class="actions">
     <button type="button" id="confirm-no">Cancel</button>

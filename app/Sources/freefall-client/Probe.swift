@@ -1,6 +1,6 @@
 import AppKit
-import FreefallClient
-import FreefallCore
+import GlidewiseClient
+import GlidewiseCore
 
 /// Local, brain-free commands: read the AX tree, locate elements, run lines.
 enum Probe {

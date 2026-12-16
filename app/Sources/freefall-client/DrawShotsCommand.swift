@@ -1,6 +1,6 @@
 import AppKit
-import FreefallClient
-import FreefallCore
+import GlidewiseClient
+import GlidewiseCore
 import SwiftUI
 
 /// `freefall-client draw-shots --fixture PATH [--fixture-dark PATH] --out DIR`

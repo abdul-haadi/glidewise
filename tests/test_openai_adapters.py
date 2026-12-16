@@ -122,7 +122,7 @@ class AdapterTests(IsolatedAsyncioTestCase):
         from freefall.config import Config
         from freefall.decide import get_decider
 
-        with patch.dict("os.environ", {"FREEFALL_NEMOTRON_BASE_URL": "http://127.0.0.1:18004/v1"}):
+        with patch.dict("os.environ", {"GLIDEWISE_NEMOTRON_BASE_URL": "http://127.0.0.1:18004/v1"}):
             d = get_decider("nemotron", Config())
         self.assertEqual(
             (d.model, d.base_url), ("nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4", "http://127.0.0.1:18004/v1")

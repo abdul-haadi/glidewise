@@ -30,7 +30,7 @@ def reply(provider, *images):
     ],
 )
 def test_demo_fits_latest_frame(monkeypatch, display, target):
-    monkeypatch.delenv("FREEFALL_FAKE_SCRIPT_FILE", raising=False)
+    monkeypatch.delenv("GLIDEWISE_FAKE_SCRIPT_FILE", raising=False)
     provider = create("demo", None)
     w, h = fit_size(*display, 1280)
     normal = Frame(b"", 1280, 720, 0)

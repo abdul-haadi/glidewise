@@ -125,7 +125,7 @@ class BrainConfig:
     # The model sees its own drawings in the screenshots (the client lets
     # the drawing layer into capture). The prompt says which marks are its own.
     draw_visible: bool = False
-    # The Freefall app client runs the lines: it can `open "Name"` (prompt.py).
+    # The Glidewise app client runs the lines: it can `open "Name"` (prompt.py).
     app_client: bool = False
     # Background mode: input goes to one app's pid, so global shortcuts
     # (Spotlight, Start, the app switcher) never reach the system. They are
@@ -1079,7 +1079,7 @@ class Brain:
             timing.extra["error"] = "no_pointer"
             self.confirmed.append(f"{cmd.raw} (error: no pointer lane)")
             self.feedback.append(
-                "point is unavailable here: it needs FREEFALL_POINTER and a client with a target app. "
+                "point is unavailable here: it needs GLIDEWISE_POINTER and a client with a target app. "
                 "Use click/move/scroll lines instead."
             )
             self._finish_timing(timing)

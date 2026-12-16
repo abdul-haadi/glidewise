@@ -65,7 +65,7 @@ async def replay(
     `fail_after_refusal`, every line after a refused confirmation comes back
     ok=false. Returns (lines run, confirmations,
     planner); every confirmation is refused."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": 1.0}))
+    monkeypatch.setenv("GLIDEWISE_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": 1.0}))
     if decider_fails:
 
         async def broken(self, questions, **kw):

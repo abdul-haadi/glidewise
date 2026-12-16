@@ -1,7 +1,7 @@
 //! Open at login: a value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 //! Per user, no admin rights. The value starts the app hidden in the tray.
 
-pub const VALUE_NAME: &str = "Freefall";
+pub const VALUE_NAME: &str = "Glidewise";
 pub const HIDDEN_FLAG: &str = "--background";
 
 /// The command line stored in the Run key: the quoted exe plus the hidden flag.
@@ -98,7 +98,7 @@ mod tests {
 
     #[test]
     fn command_line_quotes_the_path() {
-        let p = std::path::Path::new(r"C:\Program Files\Freefall\bin\Freefall.exe");
-        assert_eq!(command_line(p), r#""C:\Program Files\Freefall\bin\Freefall.exe" --background"#);
+        let p = std::path::Path::new(r"C:\Program Files\Glidewise\bin\Glidewise.exe");
+        assert_eq!(command_line(p), r#""C:\Program Files\Glidewise\bin\Glidewise.exe" --background"#);
     }
 }

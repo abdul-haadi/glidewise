@@ -1,18 +1,18 @@
-# Freefall: one-word entry points. Everything stays inside this folder (.venv, app/build).
+# Glidewise: one-word entry points. Everything stays inside this folder (.venv, app/build).
 PY := .venv/bin/python
 CLI := $(PY) -m freefall.cli
 
 .PHONY: app app-debug app-stable brain-only open brain doctor demo dmg dmg-check test test-python test-swift clean help
 
 help:
-	@echo "make app         Python brain + Freefall.app in one go (scripts/install.sh)"
+	@echo "make app         Python brain + Glidewise.app in one go (scripts/install.sh)"
 	@echo "make app-debug   same, with a faster debug build of the app"
 	@echo "make app-stable  same, signed with a local identity so rebuilds keep macOS permissions"
-	@echo "make open        open app/build/Freefall.app"
+	@echo "make open        open app/build/Glidewise.app"
 	@echo "make doctor      check permissions, keys and models, with fixes in plain words"
 	@echo "make demo        safe dry run in the terminal with the scripted demo model (no key)"
 	@echo "make brain       run the brain on ws://127.0.0.1:8765 (the app starts one by itself)"
-	@echo "make dmg         dist/Freefall.dmg with the brain inside (scripts/build_dmg.sh)"
+	@echo "make dmg         dist/Glidewise.dmg with the brain inside (scripts/build_dmg.sh)"
 	@echo "make dmg-check   mount it and prove the app runs its bundled brain (scripts/check_dmg.sh)"
 	@echo "make bench-speed end of speech to feedback, first action and written answer, offline (scripts/bench_speed.py)"
 	@echo "make bench-report  BENCHMARKS.md from the raw runs in benchmarks/ (scripts/bench_report.py)"
@@ -31,13 +31,13 @@ app-debug:
 	scripts/install.sh --debug
 
 app-stable:
-	FREEFALL_LOCAL_SIGN=1 scripts/install.sh
+	GLIDEWISE_LOCAL_SIGN=1 scripts/install.sh
 
 brain-only:
 	scripts/install.sh --brain
 
 open:
-	open app/build/Freefall.app
+	open app/build/Glidewise.app
 
 $(PY):
 	scripts/install.sh --brain
@@ -115,7 +115,7 @@ test-gate-parity: venv
 	cargo test --locked --manifest-path $(CLIENTS) -p freefall-gate
 
 test-clients: venv
-	FREEFALL_PYTHON=$(abspath $(PY)) cargo test --locked --manifest-path $(CLIENTS)
+	GLIDEWISE_PYTHON=$(abspath $(PY)) cargo test --locked --manifest-path $(CLIENTS)
 
 test-windows:
 	cargo test --locked --manifest-path $(CLIENTS) -p freefall-windows
@@ -137,9 +137,9 @@ check-linux:
 
 # Linux only: Xvfb, at-spi2-core and the GTK fixture (clients/linux/scripts/e2e.sh).
 e2e-linux: venv
-	FREEFALL_PYTHON=$(abspath $(PY)) clients/linux/scripts/e2e.sh
+	GLIDEWISE_PYTHON=$(abspath $(PY)) clients/linux/scripts/e2e.sh
 
-# Linux x86_64 only: builds .scratch/appimage/Freefall-x86_64.AppImage. Never publishes.
+# Linux x86_64 only: builds .scratch/appimage/Glidewise-x86_64.AppImage. Never publishes.
 appimage-linux:
 	clients/linux/packaging/build-appimage.sh
 
@@ -226,7 +226,7 @@ ci-rust: venv
 	@if ! rustup target list --toolchain $(RUST_TOOLCHAIN) --installed | grep -qx $(WINDOWS_TARGET); then \
 		echo "missing: rustup target add $(WINDOWS_TARGET) --toolchain $(RUST_TOOLCHAIN)"; exit 1; fi
 	$(CARGO) clippy --locked --manifest-path $(CLIENTS) --workspace --all-targets --target $(WINDOWS_TARGET) -- -D warnings
-	FREEFALL_PYTHON=$(abspath $(PY)) $(CARGO) test --locked --manifest-path $(CLIENTS)
+	GLIDEWISE_PYTHON=$(abspath $(PY)) $(CARGO) test --locked --manifest-path $(CLIENTS)
 
 # A bare @State attribute fails to build with the macOS 27 SDK under Command
 # Line Tools (it is a macro there whose plugin ships only with Xcode, #386).

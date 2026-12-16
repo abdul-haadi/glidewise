@@ -6,7 +6,7 @@
 //! Also: a full-screen frame, and the hooks seeing Esc twice.
 //!
 //! These inject input and capture the screen, so they only run when
-//! FREEFALL_WINDOWS_E2E=1 (CI sets it) and FREEFALL_PYTHON points at a Python
+//! GLIDEWISE_WINDOWS_E2E=1 (CI sets it) and GLIDEWISE_PYTHON points at a Python
 //! with the brain installed. Elsewhere they return at once.
 #![cfg(windows)]
 
@@ -29,8 +29,8 @@ use freefall_windows::{CLIENT_NAME, win};
 const SECRET: &str = "fixture-secret-7f3a";
 
 fn enabled() -> bool {
-    if std::env::var("FREEFALL_WINDOWS_E2E").as_deref() != Ok("1") {
-        eprintln!("skipped: set FREEFALL_WINDOWS_E2E=1 on a Windows desktop you can give to the test");
+    if std::env::var("GLIDEWISE_WINDOWS_E2E").as_deref() != Ok("1") {
+        eprintln!("skipped: set GLIDEWISE_WINDOWS_E2E=1 on a Windows desktop you can give to the test");
         return false;
     }
     true
@@ -65,8 +65,8 @@ fn lines(child: &mut Child) -> Receiver<String> {
 
 /// The real brain with the scripted fake model, reading its replies from `script`.
 fn brain(script: &PathBuf) -> Option<(Proc, String)> {
-    let Ok(python) = std::env::var("FREEFALL_PYTHON") else {
-        eprintln!("skipped: set FREEFALL_PYTHON to a Python with the brain installed");
+    let Ok(python) = std::env::var("GLIDEWISE_PYTHON") else {
+        eprintln!("skipped: set GLIDEWISE_PYTHON to a Python with the brain installed");
         return None;
     };
     let root = repo();
@@ -77,7 +77,7 @@ fn brain(script: &PathBuf) -> Option<(Proc, String)> {
         .args(["--provider", "fake:scripted", "--data-dir"])
         .arg(&data)
         .current_dir(&root)
-        .env("FREEFALL_FAKE_SCRIPT_FILE", script)
+        .env("GLIDEWISE_FAKE_SCRIPT_FILE", script)
         .env_remove("OPENAI_API_KEY")
         .env_remove("ANTHROPIC_API_KEY")
         .env_remove("GEMINI_API_KEY")

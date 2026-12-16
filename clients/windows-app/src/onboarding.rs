@@ -1,5 +1,5 @@
 //! The first-run flow as a pure state machine, so its gates are tested.
-//! Port of the macOS app's `OnboardingFlow` (FreefallCore/Onboarding.swift).
+//! Port of the macOS app's `OnboardingFlow` (GlidewiseCore/Onboarding.swift).
 //!
 //! Three steps on screen (Agent, Permissions, Voice), then an optional
 //! practice run. The Agent tab has two pages: pick the agent, then what is

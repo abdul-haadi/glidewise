@@ -3,7 +3,7 @@
 Compares the path the fake planner uses today (an AX lookup, `freefall-client locate`,
 exact by construction) with the Dexter pointer lane (`point "..."` through a
 running brain, its safety gate and the connected freefall-client client). Needs a brain
-started with FREEFALL_POINTER=dexter and an `freefall-client connect --target-app
+started with GLIDEWISE_POINTER=dexter and an `freefall-client connect --target-app
 FixtureApp` session (see app/scripts/bench_pointer.sh).
 
     python app/scripts/bench_pointer.py snapshot OUT.jpg     # guard + save one frame, no model call
@@ -27,7 +27,7 @@ from brain_ctl import call  # noqa: E402
 from freefall.privacy import box_around, check  # noqa: E402
 
 DEBUG_CLIENT = Path(__file__).resolve().parents[1] / ".build/debug/freefall-client"
-FREEFALL_CLIENT = os.environ.get("FREEFALL_CLIENT", str(DEBUG_CLIENT))
+GLIDEWISE_CLIENT = os.environ.get("GLIDEWISE_CLIENT", str(DEBUG_CLIENT))
 APP = os.environ.get("BENCH_APP", "FixtureApp")  # a renamed copy avoids clashing with other runs
 TARGETS = [
     ("search-button", 'Click the "Search" button'),
@@ -49,7 +49,7 @@ NUM = {k: re.compile(rf"{k} (\d+) ms") for k in ("step median", "max", "inferenc
 
 
 def freefall_client(*args):
-    return subprocess.run([FREEFALL_CLIENT, *args], check=True, capture_output=True, text=True).stdout.strip()
+    return subprocess.run([GLIDEWISE_CLIENT, *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
 def rect(ident):

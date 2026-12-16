@@ -107,7 +107,7 @@ def test_no_free_typing_unrequested_values_or_partial_overflow():
 
 
 def test_no_credentials_in_the_original_request(monkeypatch):
-    monkeypatch.setenv("FREEFALL_TEST_TOKEN", "synthetic-value")
+    monkeypatch.setenv("GLIDEWISE_TEST_TOKEN", "synthetic-value")
     for text in ("reset the password", "search for synthetic-value"):
         rec = Recording(text, "FixtureApp")
         rec.acknowledge(command("press #2", BUTTON))

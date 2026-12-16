@@ -20,7 +20,7 @@ def _demo_script(frame: Frame | None = None) -> str:
         'say "This is a dry run. I plan every click and key, and post nothing."\n'
         f"move {x} {y}\n"
         f"click {x} {y}\n"
-        'type "hello from Freefall"\n'
+        'type "hello from Glidewise"\n'
         'done "dry run finished, nothing was sent to your apps"\n'
     )
 
@@ -118,30 +118,30 @@ class FakeProvider:
 
 def create(model: str, config) -> FakeProvider:
     """`fake:demo` plays the first-run dry run. Offline benchmarks can script replies without code:
-    FREEFALL_FAKE_SCRIPT_FILE names a text file with one reply per turn,
+    GLIDEWISE_FAKE_SCRIPT_FILE names a text file with one reply per turn,
     separated by a line `---` (the last reply repeats; read when the provider
-    is created, so once per task), FREEFALL_FAKE_TTFT_MS simulates the
-    model's time to first token and FREEFALL_FAKE_CHUNK_MS the gap between
-    streamed chunks. FREEFALL_FAKE_UNRELIABLE=<seed> delivers each reply
+    is created, so once per task), GLIDEWISE_FAKE_TTFT_MS simulates the
+    model's time to first token and GLIDEWISE_FAKE_CHUNK_MS the gap between
+    streamed chunks. GLIDEWISE_FAKE_UNRELIABLE=<seed> delivers each reply
     with repeated, reordered and late chunks (`unreliable()`)."""
     import os
     from pathlib import Path
 
-    path = os.environ.get("FREEFALL_FAKE_SCRIPT_FILE")
+    path = os.environ.get("GLIDEWISE_FAKE_SCRIPT_FILE")
     raw = ""
     if path:
         try:
             raw = Path(path).read_text(encoding="utf-8")
         except OSError as exc:
-            raise ValueError(f"FREEFALL_FAKE_SCRIPT_FILE: cannot read {path} ({exc.strerror or exc})") from exc
+            raise ValueError(f"GLIDEWISE_FAKE_SCRIPT_FILE: cannot read {path} ({exc.strerror or exc})") from exc
         except UnicodeDecodeError as exc:
-            raise ValueError(f"FREEFALL_FAKE_SCRIPT_FILE: {path} is not UTF-8 text") from exc
+            raise ValueError(f"GLIDEWISE_FAKE_SCRIPT_FILE: {path} is not UTF-8 text") from exc
     script = [part.strip("\n") + "\n" for part in raw.split("\n---\n")] if raw.strip() else None
-    seed = os.environ.get("FREEFALL_FAKE_UNRELIABLE")  # a seed: repeat and reorder chunks
+    seed = os.environ.get("GLIDEWISE_FAKE_UNRELIABLE")  # a seed: repeat and reorder chunks
     return FakeProvider(
         model,
         SCRIPTS.get(model) or script,
-        delay_s=float(os.environ.get("FREEFALL_FAKE_CHUNK_MS") or 0) / 1000,
-        first_token_s=float(os.environ.get("FREEFALL_FAKE_TTFT_MS") or 0) / 1000,
+        delay_s=float(os.environ.get("GLIDEWISE_FAKE_CHUNK_MS") or 0) / 1000,
+        first_token_s=float(os.environ.get("GLIDEWISE_FAKE_TTFT_MS") or 0) / 1000,
         unreliable_seed=int(seed) if seed and seed.strip().isdigit() else None,
     )

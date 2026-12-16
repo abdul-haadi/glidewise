@@ -1,8 +1,8 @@
 """How the app that started this brain names itself and its key settings.
 
-The macOS app is Freefall.app with keys under Settings > Models. The Windows
-app sets FREEFALL_APP_PLATFORM=windows for the brain it starts: there it is
-"the Freefall app", with keys under Settings > API keys and speech models on
+The macOS app is Glidewise.app with keys under Settings > Models. The Windows
+app sets GLIDEWISE_APP_PLATFORM=windows for the brain it starts: there it is
+"the Glidewise app", with keys under Settings > API keys and speech models on
 this PC. Wording only; nothing else depends on it.
 """
 
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import os
 
-PLATFORM_ENV = "FREEFALL_APP_PLATFORM"
+PLATFORM_ENV = "GLIDEWISE_APP_PLATFORM"
 
 
 def windows_app() -> bool:
@@ -18,7 +18,7 @@ def windows_app() -> bool:
 
 
 def app_name() -> str:
-    return "the Freefall app" if windows_app() else "Freefall.app"
+    return "the Glidewise app" if windows_app() else "Glidewise.app"
 
 
 def keys_place() -> str:

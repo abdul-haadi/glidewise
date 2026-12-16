@@ -2,13 +2,13 @@
 
 `chatgpt:` runs the Codex CLI the user already installed and signed in with
 (`codex login`), in app-server mode over stdio (JSON-RPC, one JSON object per
-line). People with a ChatGPT plan can then run Freefall without an API key.
+line). People with a ChatGPT plan can then run Glidewise without an API key.
 
-What Freefall does and does not do here:
+What Glidewise does and does not do here:
 
 - It finds `codex` in the usual install folders, then absolute PATH folders
   (never empty, relative or current-folder entries), or takes an absolute
-  `codex_bin` / FREEFALL_CODEX_BIN. The file and its folder must be owned by
+  `codex_bin` / GLIDEWISE_CODEX_BIN. The file and its folder must be owned by
   root or the user and not writable by others. It never installs or downloads
   it, and every Codex command runs with that one path, a trimmed environment
   (no API keys) and the home or an empty folder as working folder.
@@ -22,7 +22,7 @@ What Freefall does and does not do here:
   app-server must then report no MCP server on, or the provider stops), the sandbox is read-only, approvals are never
   granted, threads are ephemeral (not saved) and the working directory is an
   empty folder. The model gets exactly one tool, `freefall_commands`, which
-  hands Freefall command lines back.
+  hands Glidewise command lines back.
 - Lines from that tool are yielded as plain text, so they go through the same
   LineParser, safety gate and mode (dry-run, background, drive) as every other
   provider. If Codex starts any other tool, the turn is interrupted and the
@@ -55,9 +55,9 @@ MAX_LINES_PER_CALL = 24
 MAX_LINE_CHARS = 2000
 
 TOOL_DESCRIPTION = (
-    "Hand Freefall the next command lines to run on the user's Mac. Each string is one command in the "
-    'Freefall grammar from your instructions (for example: press cmd+t, click 412 230, type "hello", '
-    'done "summary"). Freefall checks every line with its safety gate before anything happens.'
+    "Hand Glidewise the next command lines to run on the user's Mac. Each string is one command in the "
+    'Glidewise grammar from your instructions (for example: press cmd+t, click 412 230, type "hello", '
+    'done "summary"). Glidewise checks every line with its safety gate before anything happens.'
 )
 TOOL_SPEC: dict[str, Any] = {
     "type": "function",
@@ -80,12 +80,12 @@ TOOL_SPEC: dict[str, Any] = {
 }
 
 TOOL_PREAMBLE = (
-    "You are running inside Freefall through the Codex CLI. You have exactly one tool, "
+    "You are running inside Glidewise through the Codex CLI. You have exactly one tool, "
     f"{TOOL_NAME}. Deliver this turn's command lines by calling {TOOL_NAME} once with all of them, "
     "then end your turn. Do not write the commands as chat text and do not use any other tool.\n\n"
 )
 
-# Codex features turned off for the Freefall process, when this Codex version
+# Codex features turned off for the Glidewise process, when this Codex version
 # has them (an unknown `--disable` name makes Codex refuse to start).
 DISABLE_FEATURES = (
     "shell_tool",
@@ -113,7 +113,7 @@ DISABLE_FEATURES = (
 )
 # Fail closed: refuse to run a Codex that cannot turn these off.
 REQUIRED_DISABLED = ("shell_tool",)
-# Thread items a Freefall turn may contain. Anything else means Codex used a
+# Thread items a Glidewise turn may contain. Anything else means Codex used a
 # tool it should not have: the turn is interrupted and the step fails.
 ALLOWED_ITEMS = {"userMessage", "agentMessage", "reasoning", "plan", "dynamicToolCall", "contextCompaction"}
 _BARE_KEY = re.compile(r"^[A-Za-z0-9_-]+$")
@@ -122,8 +122,8 @@ _V2_APPROVALS = {"item/commandExecution/requestApproval", "item/fileChange/reque
 
 SIGN_IN_HINT = "Run `codex login` in Terminal and choose Sign in with ChatGPT."
 INSTALL_HINT = (
-    "Freefall could not find a trusted Codex CLI. Install it yourself (see developers.openai.com/codex), "
-    "run `codex login`, or set codex_bin / FREEFALL_CODEX_BIN to its absolute path."
+    "Glidewise could not find a trusted Codex CLI. Install it yourself (see developers.openai.com/codex), "
+    "run `codex login`, or set codex_bin / GLIDEWISE_CODEX_BIN to its absolute path."
 )
 
 
@@ -166,7 +166,7 @@ def ownership_issue() -> str | None:
     if hasattr(os, "getuid") or sys.platform == "win32":
         return None
     return (
-        "Freefall could not find a trusted Codex CLI because file ownership checks "
+        "Glidewise could not find a trusted Codex CLI because file ownership checks "
         "are unavailable on this platform. Choose another provider."
     )
 
@@ -225,7 +225,7 @@ def _path_dirs(env: dict[str, str]) -> list[str]:
 def find_codex(config: Any = None, env: dict[str, str] | None = None, home: Path | None = None) -> str | None:
     """Absolute path to the user's Codex CLI, or None. Looks only; never installs.
 
-    An explicit `codex_bin` / FREEFALL_CODEX_BIN must be an absolute path to
+    An explicit `codex_bin` / GLIDEWISE_CODEX_BIN must be an absolute path to
     a trusted executable, and nothing else is tried. Otherwise the usual install
     folders come first, then absolute PATH folders (empty, relative and
     current-folder entries are skipped). Every candidate must pass
@@ -234,7 +234,7 @@ def find_codex(config: Any = None, env: dict[str, str] | None = None, home: Path
     if ownership_issue():
         return None
     env = os.environ if env is None else env
-    explicit = (getattr(config, "codex_bin", "") or env.get("FREEFALL_CODEX_BIN") or "").strip()
+    explicit = (getattr(config, "codex_bin", "") or env.get("GLIDEWISE_CODEX_BIN") or "").strip()
     if explicit:
         p = os.path.expanduser(explicit)
         return trusted_executable(p) if os.path.isabs(p) else None
@@ -335,7 +335,7 @@ def available_features(codex: str, run: Callable[..., Any] = _run) -> set[str]:
     return {line.split()[0] for line in r.stdout.splitlines() if line.strip()}
 
 
-MCP_LIST_FAILED = "could not list Codex MCP servers, so Freefall cannot turn them off"
+MCP_LIST_FAILED = "could not list Codex MCP servers, so Glidewise cannot turn them off"
 
 
 def mcp_server_names(codex: str, run: Callable[..., Any] = _run, flags: Sequence[str] = ()) -> list[str] | None:
@@ -367,7 +367,7 @@ def launch_argv(codex: str, run: Callable[..., Any] = _run) -> list[str]:
     missing = [f for f in REQUIRED_DISABLED if f not in features]
     if missing:
         raise ProviderError(
-            f"this Codex CLI cannot turn off {', '.join(missing)}, so Freefall will not run it. "
+            f"this Codex CLI cannot turn off {', '.join(missing)}, so Glidewise will not run it. "
             "Update Codex (`codex --version`) and try again."
         )
     flags = [x for f in DISABLE_FEATURES if f in features for x in ("--disable", f)]
@@ -378,7 +378,7 @@ def launch_argv(codex: str, run: Callable[..., Any] = _run) -> list[str]:
     for name in names:  # every server, also those already off: the override is what we can prove
         if not _BARE_KEY.match(name):
             raise ProviderError(
-                f"cannot turn off the Codex MCP server {name!r} for Freefall; rename or disable "
+                f"cannot turn off the Codex MCP server {name!r} for Glidewise; rename or disable "
                 "it in ~/.codex/config.toml"
             )
         argv += ["-c", f"mcp_servers.{name}.enabled=false"]
@@ -396,7 +396,7 @@ def disabled_mcp_servers(argv: Sequence[str]) -> set[str]:
 
 async def verify_no_mcp(client: "CodexClient", disabled: set[str]) -> None:
     """Ask the running app-server which MCP servers it has. Every one must be a
-    server Freefall turned off, with no tools. Anything else, or no answer,
+    server Glidewise turned off, with no tools. Anything else, or no answer,
     stops the provider before any thread starts (fail closed)."""
     cursor = None
     for _ in range(50):
@@ -407,7 +407,7 @@ async def verify_no_mcp(client: "CodexClient", disabled: set[str]) -> None:
             page = await client.request("mcpServerStatus/list", params, timeout=30)
         except ProviderError as exc:
             raise ProviderError(
-                f"could not confirm that Codex MCP servers are off ({exc}), so Freefall will not use this Codex"
+                f"could not confirm that Codex MCP servers are off ({exc}), so Glidewise will not use this Codex"
             ) from exc
         data = page.get("data") if isinstance(page, dict) else None
         if not isinstance(data, list):
@@ -416,7 +416,7 @@ async def verify_no_mcp(client: "CodexClient", disabled: set[str]) -> None:
             name = server.get("name") if isinstance(server, dict) else None
             if name not in disabled or server.get("tools"):
                 raise ProviderError(
-                    f"the Codex MCP server {name!r} is still on, so Freefall will not use this Codex. "
+                    f"the Codex MCP server {name!r} is still on, so Glidewise will not use this Codex. "
                     "Disable it in ~/.codex/config.toml"
                 )
         cursor = page.get("nextCursor")
@@ -555,7 +555,7 @@ class CodexClient:
         await self.request(
             "initialize",
             {
-                "clientInfo": {"name": "freefall", "title": "Freefall", "version": __version__},
+                "clientInfo": {"name": "freefall", "title": "Glidewise", "version": __version__},
                 "capabilities": {"experimentalApi": True},  # needed for dynamicTools
             },
             timeout=30,
@@ -593,7 +593,7 @@ class CodexClient:
                 q.put_nowait(None)
 
     async def _refuse(self, msg: dict) -> None:
-        await self.reply(msg, error={"code": -32601, "message": "not supported by Freefall"})
+        await self.reply(msg, error={"code": -32601, "message": "not supported by Glidewise"})
 
     async def request(self, method: str, params: dict, timeout: float = 60) -> Any:
         if self.closed:
@@ -850,7 +850,7 @@ class ChatGPTProvider:
                                 "contentItems": [
                                     {
                                         "type": "inputText",
-                                        "text": f"Freefall received {len(lines)} line(s). Each one goes through its safety "
+                                        "text": f"Glidewise received {len(lines)} line(s). Each one goes through its safety "
                                         "gate; you will see the result in the next screenshot. End your turn now.",
                                     }
                                 ],
@@ -864,14 +864,14 @@ class ChatGPTProvider:
                         continue
                     await self._deny(client, msg)
                     raise ProviderError(
-                        f"Codex asked for {method or 'a tool'}, which Freefall does not allow; the step was stopped"
+                        f"Codex asked for {method or 'a tool'}, which Glidewise does not allow; the step was stopped"
                     )
                 if method == "item/started":
                     kind = (params.get("item") or {}).get("type")
                     tool = (params.get("item") or {}).get("tool")
                     if kind not in ALLOWED_ITEMS or (kind == "dynamicToolCall" and tool != TOOL_NAME):
                         raise ProviderError(
-                            f"Codex started a {kind} step, which Freefall does not allow; the step was stopped"
+                            f"Codex started a {kind} step, which Glidewise does not allow; the step was stopped"
                         )
                 elif method == "item/agentMessage/delta":
                     text.append(str(params.get("delta") or ""))
@@ -927,11 +927,11 @@ class ChatGPTProvider:
         elif method in _V1_APPROVALS:
             await client.reply(msg, {"decision": "abort"})
         else:
-            await client.reply(msg, error={"code": -32601, "message": "not supported by Freefall"})
+            await client.reply(msg, error={"code": -32601, "message": "not supported by Glidewise"})
 
 
 def create(model: str, config: Any) -> ChatGPTProvider:
-    data_dir = Path(getattr(config, "data_dir", "") or Path.home() / ".freefall").expanduser()
+    data_dir = Path(getattr(config, "data_dir", "") or Path.home() / ".glidewise").expanduser()
     return ChatGPTProvider(
         model,
         codex_bin=find_codex(config),

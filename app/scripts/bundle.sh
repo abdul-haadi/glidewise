@@ -1,12 +1,12 @@
 #!/bin/sh
-# Build Freefall.app and FixtureApp.app into app/build/.
+# Build Glidewise.app and FixtureApp.app into app/build/.
 #
 #   scripts/bundle.sh                  release build, ad-hoc signature
-#   FREEFALL_CONFIG=debug scripts/bundle.sh debug build (faster, smaller disk use)
-#   FREEFALL_SIGN_ID="Developer ID Application: Name (TEAMID)" scripts/bundle.sh
+#   GLIDEWISE_CONFIG=debug scripts/bundle.sh debug build (faster, smaller disk use)
+#   GLIDEWISE_SIGN_ID="Developer ID Application: Name (TEAMID)" scripts/bundle.sh
 #                                      Developer ID signature with hardened runtime
 #                                      and a secure timestamp (ready to notarize)
-#   FREEFALL_LOCAL_SIGN=1 scripts/bundle.sh
+#   GLIDEWISE_LOCAL_SIGN=1 scripts/bundle.sh
 #                                      stable self-signed identity from
 #                                      local-identity.sh, so macOS keeps the app's
 #                                      privacy permissions across rebuilds (this Mac only)
@@ -16,8 +16,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-CONFIG="${FREEFALL_CONFIG:-release}"
-SIGN_ID="${FREEFALL_SIGN_ID:-}"
+CONFIG="${GLIDEWISE_CONFIG:-release}"
+SIGN_ID="${GLIDEWISE_SIGN_ID:-}"
 OUT="build"
 # A secure timestamp needs a certificate Apple's timestamp server accepts; a local one has none.
 TIMESTAMP="--timestamp"
@@ -33,7 +33,7 @@ set_keychains() {
   done
   security list-keychains -d user -s "$@"
 }
-if [ -z "$SIGN_ID" ] && [ "${FREEFALL_LOCAL_SIGN:-0}" = 1 ]; then
+if [ -z "$SIGN_ID" ] && [ "${GLIDEWISE_LOCAL_SIGN:-0}" = 1 ]; then
   # Read before local-identity.sh: creating its keychain adds it to the list.
   OLD_KCS="$(keychains)"
   trap 'printf "%s\n" "$OLD_KCS" | set_keychains' EXIT
@@ -49,8 +49,8 @@ sign() {
   if [ -n "$SIGN_KC" ]; then codesign --keychain "$SIGN_KC" "$@"; else codesign "$@"; fi
 }
 
-echo "==> swift build -c $CONFIG (FreefallApp, FixtureApp, freefall-client)"
-swift build -c "$CONFIG" --product FreefallApp
+echo "==> swift build -c $CONFIG (GlidewiseApp, FixtureApp, freefall-client)"
+swift build -c "$CONFIG" --product GlidewiseApp
 swift build -c "$CONFIG" --product FixtureApp
 swift build -c "$CONFIG" --product freefall-client
 BIN="$(swift build -c "$CONFIG" --show-bin-path)"
@@ -76,7 +76,7 @@ make_app() {
 }
 
 mkdir -p "$OUT"
-make_app "Freefall" FreefallApp Resources/Freefall-Info.plist Resources/Freefall.entitlements Resources/AppIcon.icns
+make_app "Glidewise" GlidewiseApp Resources/Glidewise-Info.plist Resources/Glidewise.entitlements Resources/AppIcon.icns
 make_app "FixtureApp" FixtureApp Resources/FixtureApp-Info.plist Resources/FixtureApp.entitlements
 # Headless client next to the apps, same signature.
 cp "$BIN/freefall-client" "$OUT/freefall-client"
@@ -86,9 +86,9 @@ else
   codesign --force --options runtime --sign - "$OUT/freefall-client"
 fi
 
-plutil -lint "$OUT/Freefall.app/Contents/Info.plist" "$OUT/FixtureApp.app/Contents/Info.plist" >/dev/null
-echo "==> done: $OUT/Freefall.app $OUT/FixtureApp.app $OUT/freefall-client"
+plutil -lint "$OUT/Glidewise.app/Contents/Info.plist" "$OUT/FixtureApp.app/Contents/Info.plist" >/dev/null
+echo "==> done: $OUT/Glidewise.app $OUT/FixtureApp.app $OUT/freefall-client"
 if [ -z "$SIGN_ID" ]; then
-  echo "    ad-hoc signed; set FREEFALL_SIGN_ID to sign with a Developer ID (then notarize with xcrun notarytool)"
-  echo "    rebuilding drops macOS permissions; FREEFALL_LOCAL_SIGN=1 (make app-stable) keeps them"
+  echo "    ad-hoc signed; set GLIDEWISE_SIGN_ID to sign with a Developer ID (then notarize with xcrun notarytool)"
+  echo "    rebuilding drops macOS permissions; GLIDEWISE_LOCAL_SIGN=1 (make app-stable) keeps them"
 fi

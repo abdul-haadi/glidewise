@@ -1,7 +1,7 @@
 //! `open "name"` on Windows, decided here (pure, tested on any OS); the
 //! Windows calls are in `win::launch`.
 //!
-//! As on macOS (FreefallCore/OpenTarget.swift): an http(s) or mailto link, a
+//! As on macOS (GlidewiseCore/OpenTarget.swift): an http(s) or mailto link, a
 //! plain folder (a well-known one by name, or an existing absolute path), or
 //! an installed app by its Start menu name. Never a file or a program path:
 //! apps are found only among what the Start menu lists (desktop and Store

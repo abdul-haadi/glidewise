@@ -314,11 +314,11 @@ def test_http_auth(monkeypatch):
     import httpx
     import secrets
 
-    monkeypatch.delenv("FREEFALL_MCP_TOKEN", raising=False)
-    with pytest.raises(ValueError, match="FREEFALL_MCP_TOKEN"):
+    monkeypatch.delenv("GLIDEWISE_MCP_TOKEN", raising=False)
+    with pytest.raises(ValueError, match="GLIDEWISE_MCP_TOKEN"):
         build(http=True).streamable_http_app()
     token = secrets.token_hex(32)
-    monkeypatch.setenv("FREEFALL_MCP_TOKEN", token)
+    monkeypatch.setenv("GLIDEWISE_MCP_TOKEN", token)
 
     async def run():
         app = build(http=True).streamable_http_app()
@@ -617,7 +617,7 @@ def test_push_to_talk_over_the_cap_says_so_and_sends_nothing(monkeypatch):
             await send(ws, "input.audio.end")
             message = (await until(ws, "error", code="audio"))["message"]
             assert message == (
-                "That push to talk ran past 120 s, the most Freefall transcribes at a time. "
+                "That push to talk ran past 120 s, the most Glidewise transcribes at a time. "
                 "Nothing was sent. Say it in shorter parts, or type it."
             )
             # The next push to talk works again.

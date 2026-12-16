@@ -1,4 +1,4 @@
-# Freefall for Windows
+# Glidewise for Windows
 
 The Windows client: the shared Rust core (`../core`) plus real Windows
 backends. One binary, `freefall-windows`, talks to the brain over the loopback
@@ -51,7 +51,7 @@ the agent) applies while commands run or the agent holds a key or button,
 and not in background or guide mode, as in the macOS app: the rest of the
 batch never runs and held keys are let go.
 
-Esc twice may not reach Freefall while a window running as administrator
+Esc twice may not reach Glidewise while a window running as administrator
 has focus: Windows does not pass input meant for an elevated window to a
 non-elevated process's hooks. Click a normal window first, or close the
 terminal running `freefall-windows`. The client says so before the first frame.
@@ -83,7 +83,7 @@ make test-clients      # plus the real brain: tests/brain_platform.rs checks ctr
 ```
 
 `tests/e2e_windows.rs` runs on a real Windows desktop only (the
-`windows-latest` CI job sets `FREEFALL_WINDOWS_E2E=1`): it starts the brain
+`windows-latest` CI job sets `GLIDEWISE_WINDOWS_E2E=1`): it starts the brain
 with a scripted fake model and the fixture app (`src/bin/fixture.rs`: a Name
 field, a Password field holding a known secret, a button), binds to the
 fixture in Private mode, types into the field and presses the button through
@@ -105,7 +105,7 @@ above are fully tested on macOS.
 
 ## Packaging
 
-`packaging/build-msi.ps1` builds `Freefall-<version>-x64.msi` (WiX 5, pinned):
+`packaging/build-msi.ps1` builds `Glidewise-<version>-x64.msi` (WiX 5, pinned):
 the release client in `bin\` (added to PATH), a standalone CPython in
 `brain\python\` checked against the SHA-256 you pass, the brain installed into
 it from this checkout with its exactly pinned dependencies (wheels only), and
@@ -117,7 +117,7 @@ the cargo home, pip installs with `--no-compile`, `direct_url.json` and the
 the brain runs with `-B`, and the build fails if any staged file still names
 the checkout, the stage folder or the cargo home. It builds a file; it does
 not sign, upload or publish. The `windows-msi` CI job runs it when the
-`FREEFALL_PY_URL` and `FREEFALL_PY_SHA256` repository variables are set.
+`GLIDEWISE_PY_URL` and `GLIDEWISE_PY_SHA256` repository variables are set.
 
 ```
 pwsh clients/windows/packaging/build-msi.ps1 -PythonUrl <install_only archive URL> -PythonSha256 <hex>

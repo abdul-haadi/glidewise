@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Build the Freefall MSI for Windows x64: the tray app, the client and the bundled brain.
+  Build the Glidewise MSI for Windows x64: the tray app, the client and the bundled brain.
 
 .DESCRIPTION
   1. cargo build --locked --release of freefall-windows and the tray app (clients\windows-app).
@@ -8,7 +8,7 @@
      x86_64-pc-windows-msvc), checked against the SHA-256 you pass.
   3. The brain installed into it from this checkout with its exactly pinned
      dependencies, wheels only (pip --only-binary=:all:).
-  4. WiX Toolset 5 (pinned) builds out\Freefall-<version>-x64.msi.
+  4. WiX Toolset 5 (pinned) builds out\Glidewise-<version>-x64.msi.
 
   It builds a file. It does not sign, upload or publish anything.
   Not run on a real machine yet (see ..\README.md).
@@ -45,13 +45,13 @@ $PreviousEncoded = $env:CARGO_ENCODED_RUSTFLAGS
 try {
   $env:RUSTFLAGS = "--remap-path-prefix=$Root=freefall --remap-path-prefix=$CargoHome=cargo"
   # RUSTFLAGS splits on spaces, so a checkout or cargo home with a space in its
-  # path ("D:\Personal Project") breaks the flags; the encoded form (0x1F
+  # path ("D:\My Projects") breaks the flags; the encoded form (0x1F
   # between flags) keeps them whole and takes precedence when set.
   $env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$Root=freefall" + [char]0x1F + "--remap-path-prefix=$CargoHome=cargo"
   cargo build --locked --release --manifest-path (Join-Path $Root "clients\Cargo.toml") -p freefall-windows --bin freefall-windows
   if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
   # The tray app is its own workspace (clients\windows-app\Cargo.toml).
-  cargo build --locked --release --manifest-path (Join-Path $Root "clients\windows-app\Cargo.toml") --bin Freefall
+  cargo build --locked --release --manifest-path (Join-Path $Root "clients\windows-app\Cargo.toml") --bin Glidewise
   if ($LASTEXITCODE -ne 0) { throw "cargo build of the tray app failed" }
 } finally {
   $env:RUSTFLAGS = $PreviousRustFlags
@@ -59,7 +59,7 @@ try {
 }
 Copy-Item -LiteralPath (Join-Path $Root "clients\target\release\freefall-windows.exe") -Destination (Join-Path $Stage "bin")
 $AppTarget = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $Root "clients\windows-app\target" }
-Copy-Item -LiteralPath (Join-Path $AppTarget "release\Freefall.exe") -Destination (Join-Path $Stage "bin")
+Copy-Item -LiteralPath (Join-Path $AppTarget "release\Glidewise.exe") -Destination (Join-Path $Stage "bin")
 
 Write-Host "2/4 standalone Python, checked"
 $Archive = Join-Path $Out "python.tar.gz"
@@ -127,8 +127,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $Tools "wix.exe"))) {
   dotnet tool install --tool-path $Tools wix --version $WixVersion
   if ($LASTEXITCODE -ne 0) { throw "cannot install WiX $WixVersion" }
 }
-$Msi = Join-Path $Out "Freefall-$Version-x64.msi"
-& (Join-Path $Tools "wix.exe") build (Join-Path $Here "Freefall.wxs") -arch x64 -d "Version=$Version" -d "StageDir=$Stage" -o $Msi
+$Msi = Join-Path $Out "Glidewise-$Version-x64.msi"
+& (Join-Path $Tools "wix.exe") build (Join-Path $Here "Glidewise.wxs") -arch x64 -d "Version=$Version" -d "StageDir=$Stage" -o $Msi
 if ($LASTEXITCODE -ne 0) { throw "wix build failed" }
 
 $Hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $Msi).Hash

@@ -45,7 +45,7 @@ def main():
             json.dump(state, f)
         os.replace(tmp, a.status)
 
-    win = Gtk.Window(title=f"Freefall Fixture {a.name}")
+    win = Gtk.Window(title=f"Glidewise Fixture {a.name}")
     win.set_default_size(400, 300)
     win.move(*a.at)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)

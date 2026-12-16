@@ -1,6 +1,6 @@
 """Nemotron 3.5 Decision (`--decider nemotron`), ported from public #583.
 
-The Freefall lead's conditions for the port:
+The Glidewise lead's conditions for the port:
 - it answers in the same shape as the other deciders (Answer rows, and the
   gate's Verdict);
 - bad, malformed or empty output fails closed: the gate asks, the speech
@@ -177,7 +177,7 @@ def test_an_unreachable_server_is_a_failed_decider_like_any_other():
 
 # ------------------------------------------------ no key, nothing leaked
 def test_no_key_is_sent_and_nothing_leaks(monkeypatch, caplog, capsys):
-    for env in ("FREEFALL_NEMOTRON_API_KEY", "TYPESAFE_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY"):
+    for env in ("GLIDEWISE_NEMOTRON_API_KEY", "TYPESAFE_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY"):
         monkeypatch.setenv(env, SECRET)
     seen: list[httpx.Request] = []
     caplog.set_level(logging.DEBUG)

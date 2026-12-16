@@ -5,7 +5,7 @@
 //! the child (never arguments, files, logs or the WebSocket), and only for a
 //! brain this app starts: a brain someone else runs never gets them. The child
 //! is in a Job Object that kills it when the app goes away, and it also exits
-//! on its own when its stdin closes (`FREEFALL_EXIT_WITH_APP=1`), so a crashed
+//! on its own when its stdin closes (`GLIDEWISE_EXIT_WITH_APP=1`), so a crashed
 //! app never leaves a brain with stale keys behind.
 
 use std::collections::{BTreeMap, HashMap};
@@ -105,11 +105,11 @@ pub fn child_environment(base: &HashMap<String, String>, keys: &BTreeMap<String,
         env.insert((*k).clone(), (*v).clone());
     }
     let names: Vec<&str> = given.iter().map(|(k, _)| k.as_str()).collect();
-    env.insert("FREEFALL_APP_KEYS".into(), names.join(","));
-    env.insert("FREEFALL_EXIT_WITH_APP".into(), "1".into());
+    env.insert("GLIDEWISE_APP_KEYS".into(), names.join(","));
+    env.insert("GLIDEWISE_EXIT_WITH_APP".into(), "1".into());
     env.insert("PYTHONUNBUFFERED".into(), "1".into());
     // The brain then names this app's own settings ("Settings > API keys").
-    env.insert("FREEFALL_APP_PLATFORM".into(), "windows".into());
+    env.insert("GLIDEWISE_APP_PLATFORM".into(), "windows".into());
     env
 }
 
@@ -182,7 +182,7 @@ pub fn valid_session_url(url: &str) -> bool {
     !authority.is_empty() && !u.contains('#') && !authority.ends_with(':')
 }
 
-/// Where an install recorded the brain (`%APPDATA%\Freefall\brain.json`).
+/// Where an install recorded the brain (`%APPDATA%\Glidewise\brain.json`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Deserialize)]
 pub struct Install {
     pub python: Option<String>,
@@ -201,7 +201,7 @@ pub struct Command {
 /// -B never writes bytecode into Program Files, -u keeps the log unbuffered.
 pub const BUNDLED_FLAGS: [&str; 3] = ["-I", "-B", "-u"];
 
-pub const NOT_INSTALLED: &str = "Freefall could not find its brain. Reinstall Freefall, or in the Freefall folder run: \
+pub const NOT_INSTALLED: &str = "Glidewise could not find its brain. Reinstall Glidewise, or in the Glidewise folder run: \
      python -m venv .venv  then  .venv\\Scripts\\pip install -e .";
 
 /// The MSI puts the app in `<install>\bin` and the brain in `<install>\brain\python`.
@@ -213,7 +213,7 @@ pub fn bundled_python_candidates(exe_dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// A Freefall checkout above the app (a dev build in `clients\windows-app\target\...`).
+/// A Glidewise checkout above the app (a dev build in `clients\windows-app\target\...`).
 pub fn repo_root_above(exe_dir: &Path, exists: &dyn Fn(&Path) -> bool) -> Option<PathBuf> {
     exe_dir
         .ancestors()
@@ -270,16 +270,16 @@ pub fn explain(log_tail: &str, port: u16, bundled: bool, log_path: &Path) -> Str
     let t = log_tail;
     let missing_module = t.contains("No module named") || t.contains("ModuleNotFoundError");
     if bundled && (missing_module || t.contains("DLL load failed")) {
-        return "Freefall's built-in brain is damaged. Reinstall Freefall.".into();
+        return "Glidewise's built-in brain is damaged. Reinstall Glidewise.".into();
     }
     if missing_module {
-        return "The brain's Python setup is incomplete. In the Freefall folder run: .venv\\Scripts\\pip install -e .".into();
+        return "The brain's Python setup is incomplete. In the Glidewise folder run: .venv\\Scripts\\pip install -e .".into();
     }
     if t.contains("already in use") || t.contains("10048") || t.contains("only one usage of each socket address") {
         return format!("Port {port} is taken by another program. Quit it, or change the brain URL in Settings.");
     }
     if t.contains("must be private") {
-        return "The folder .freefall in your user folder is shared with other users. Make it private to you.".into();
+        return "The folder .glidewise in your user folder is shared with other users. Make it private to you.".into();
     }
     if t.contains("requires a different Python") || t.contains("SyntaxError") {
         return "The brain needs Python 3.11 or newer.".into();
@@ -328,7 +328,7 @@ pub fn external_note(brain_url: &str, provider_name: &str, key_saved: bool) -> S
     let mut note = format!("Using the brain already running at {brain_url}.");
     if let (Some(account), true) = (p.key_account, key_saved) {
         note += &format!(
-            " Your {} key is saved in Freefall, but this brain was started outside the app and uses its own environment ({account}).",
+            " Your {} key is saved in Glidewise, but this brain was started outside the app and uses its own environment ({account}).",
             p.name
         );
     }
@@ -566,9 +566,9 @@ mod tests {
         let env = child_environment(&base, &keys);
         assert_eq!(env["A_KEY"], "v");
         assert!(!env.contains_key("B_KEY"));
-        assert_eq!(env["FREEFALL_APP_KEYS"], "A_KEY");
-        assert_eq!(env["FREEFALL_EXIT_WITH_APP"], "1");
-        assert_eq!(env["FREEFALL_APP_PLATFORM"], "windows");
+        assert_eq!(env["GLIDEWISE_APP_KEYS"], "A_KEY");
+        assert_eq!(env["GLIDEWISE_EXIT_WITH_APP"], "1");
+        assert_eq!(env["GLIDEWISE_APP_PLATFORM"], "windows");
         assert_eq!(env["PATH"], "x");
     }
 
@@ -610,8 +610,8 @@ mod tests {
 
     #[test]
     fn interpreter_search_order() {
-        let exe_dir = Path::new(r"C:\Program Files\Freefall\bin");
-        let bundled = PathBuf::from(r"C:\Program Files\Freefall\brain\python\python.exe");
+        let exe_dir = Path::new(r"C:\Program Files\Glidewise\bin");
+        let bundled = PathBuf::from(r"C:\Program Files\Glidewise\brain\python\python.exe");
         let b = bundled.clone();
         let c = python_command(vec!["-m".into()], None, exe_dir, &[], &move |p| p == b).unwrap();
         assert!(c.bundled);

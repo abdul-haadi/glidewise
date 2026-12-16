@@ -3,7 +3,7 @@
 The planner hands over one short instruction (`Click the "Apply" button`).
 This client streams the target app's frames and a virtual cursor to a
 dexter-server (local MLX on a Mac, or a GPU box) at the server's control rate,
-asks for a step every few frames, and turns each step into Freefall command
+asks for a step every few frames, and turns each step into Glidewise command
 lines that the caller dispatches through the safety gate and the client.
 
 Privacy: frames come only from the session ring, which the client fills with
@@ -84,7 +84,7 @@ def check_url(url: str) -> str:
         raise PointerError("dexter url is not a valid URL") from None
     # First, so no later error can print a URL that carries a key.
     if has_userinfo or "@" in url.split("/ws", 1)[0]:
-        raise PointerError("dexter url must not carry a user or password; set FREEFALL_DEXTER_KEY instead")
+        raise PointerError("dexter url must not carry a user or password; set GLIDEWISE_DEXTER_KEY instead")
     if parts.scheme not in ("ws", "wss") or not parts.hostname:
         raise PointerError(f"dexter url must be ws:// or wss://host:port/ws (got scheme {parts.scheme or 'none'!r})")
     if parts.path != "/ws" or parts.query or parts.fragment:

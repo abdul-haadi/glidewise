@@ -1,4 +1,4 @@
-# Freefall clients for Windows and Linux
+# Glidewise clients for Windows and Linux
 
 Rust workspace: `core` (shared, OS-neutral), `windows`, `linux`. The macOS
 client is the Swift package in `app/` (moving to `clients/macos/`). Layout,
@@ -22,7 +22,7 @@ Every test runs on any OS: the OS seams (`core/src/backend.rs`: capture,
 accessibility, input, process identity) have fakes (`core/src/fakes.rs`) that
 never capture the real screen or touch the real pointer or keyboard. The
 end-to-end tests start the brain with the scripted fake model
-(`scripts/fake_brain.py`, loopback only, no key) when `FREEFALL_PYTHON` points
+(`scripts/fake_brain.py`, loopback only, no key) when `GLIDEWISE_PYTHON` points
 at a Python with the brain installed; `make test-clients` sets it.
 
 Try a client against a local brain, with the fakes:

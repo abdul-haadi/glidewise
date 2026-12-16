@@ -1,4 +1,4 @@
-//! Shared core of the Freefall Windows and Linux clients.
+//! Shared core of the Glidewise Windows and Linux clients.
 //!
 //! Everything here is OS-neutral and runs on any machine: the wire protocol,
 //! the session, the command grammar and event planning, the safety and

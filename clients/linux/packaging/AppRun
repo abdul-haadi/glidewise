@@ -1,10 +1,10 @@
 #!/bin/sh
-# Freefall AppImage entry point.
+# Glidewise AppImage entry point.
 #
-#   Freefall.AppImage [client flags]   start the brain on 127.0.0.1:8765 if
+#   Glidewise.AppImage [client flags]   start the brain on 127.0.0.1:8765 if
 #                                      none is running, then the client
-#   Freefall.AppImage brain [flags]    run only the brain (loopback)
-#   Freefall.AppImage client [flags]   run only the client
+#   Glidewise.AppImage brain [flags]    run only the brain (loopback)
+#   Glidewise.AppImage client [flags]   run only the client
 #
 # Client flags: freefall-linux --help. Dry-run is the default mode; full
 # screen is the default capture, --private NAME binds one app instead.

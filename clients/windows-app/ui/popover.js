@@ -283,7 +283,7 @@ function addTranscript(role, text, last) {
     p.className = role;
     box.append(p);
   }
-  p.textContent = (role === "agent" ? "Freefall: " : "You: ") + text;
+  p.textContent = (role === "agent" ? "Glidewise: " : "You: ") + text;
   if (last) p.dataset.done = "1";
   while (box.childElementCount > 12) box.firstElementChild.remove();
   box.scrollTop = box.scrollHeight;

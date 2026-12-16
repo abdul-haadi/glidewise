@@ -71,7 +71,7 @@ def test_on_device_failure_hides_model_details_but_keeps_setup_advice(session):
 
 def test_local_whisper_connection_error_does_not_show_the_address(session, monkeypatch):
     session.cfg.stt = "whisper-local"
-    monkeypatch.setenv("FREEFALL_WHISPER_LOCAL_BASE_URL", "http://127.0.0.1:8178/v1")
+    monkeypatch.setenv("GLIDEWISE_WHISPER_LOCAL_BASE_URL", "http://127.0.0.1:8178/v1")
 
     def offline(request):
         raise httpx.ConnectError("private address")

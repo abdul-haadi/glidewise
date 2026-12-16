@@ -1,22 +1,22 @@
 #!/bin/sh
-# Prove a Freefall.dmg works on this Mac without any outside Python:
+# Prove a Glidewise.dmg works on this Mac without any outside Python:
 # mount it read-only, run the app's own self-test from the mounted volume with
 # a PATH that has no Homebrew, pyenv, uv or system Python, and check that the
 # app started its bundled brain, picked the Demo model and finished a dry run.
 #
-#   scripts/check_dmg.sh [path/to/Freefall.dmg]      default: dist/Freefall.dmg
+#   scripts/check_dmg.sh [path/to/Glidewise.dmg]      default: dist/Glidewise.dmg
 #
 # Uses only tools every Mac has (hdiutil, codesign, plutil, grep). Writes the
 # self-test output (result.json, brain.log, three onboarding PNGs) to
-# a new run directory under build/dmg/check/ (FREEFALL_CHECK_OUT to move it). Nothing is clicked or
+# a new run directory under build/dmg/check/ (GLIDEWISE_CHECK_OUT to move it). Nothing is clicked or
 # typed, no permission is asked, no key is read, the user's settings and
-# history are untouched (see app/Sources/FreefallApp/SelfTest.swift).
+# history are untouched (see app/Sources/GlidewiseApp/SelfTest.swift).
 set -eu
 # Resolved (pwd -P), as dmg_brain.py resolves the paths it builds from, so a
 # checkout reached through a symlink is still found by the leak check below.
 ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
-DMG="${1:-$ROOT/dist/Freefall.dmg}"
-OUTPUT_ROOT="${FREEFALL_CHECK_OUT:-$ROOT/build/dmg/check}"
+DMG="${1:-$ROOT/dist/Glidewise.dmg}"
+OUTPUT_ROOT="${GLIDEWISE_CHECK_OUT:-$ROOT/build/dmg/check}"
 MNT="$ROOT/build/dmg/mnt"
 CLEAN_PATH=/bin:/sbin
 
@@ -29,7 +29,7 @@ echo "== self-test output: $OUT"
 echo "== mount $DMG (read-only)"
 hdiutil attach -quiet -nobrowse -readonly -noautoopen -mountpoint "$MNT" "$DMG"
 trap 'hdiutil detach -quiet "$MNT" 2>/dev/null || hdiutil detach -quiet -force "$MNT" 2>/dev/null || true' EXIT INT TERM
-APP="$MNT/Freefall.app"
+APP="$MNT/Glidewise.app"
 PY="$APP/Contents/Resources/brain/python/bin/python3"
 [ -x "$PY" ] || fail "no bundled brain at $PY"
 codesign --verify --strict --deep "$APP" || fail "the app's signature does not verify"
@@ -72,10 +72,10 @@ if env -i PATH="$CLEAN_PATH" /bin/sh -c 'command -v python3 || command -v python
 fi
 echo "   none"
 
-echo "== Freefall --self-test (onboarding > Demo model > disclosure > dry run)"
+echo "== Glidewise --self-test (onboarding > Demo model > disclosure > dry run)"
 START=$(date +%s)
 env -i HOME="$HOME" USER="${USER:-}" LOGNAME="${LOGNAME:-}" PATH="$CLEAN_PATH" \
-  "$APP/Contents/MacOS/Freefall" --self-test "$OUT" >"$OUT/self-test.out" 2>"$OUT/self-test.err" || true
+  "$APP/Contents/MacOS/Glidewise" --self-test "$OUT" >"$OUT/self-test.out" 2>"$OUT/self-test.err" || true
 END=$(date +%s)
 [ -f "$OUT/result.json" ] || { cat "$OUT/self-test.err" >&2; fail "the self-test wrote no result"; }
 
@@ -109,7 +109,7 @@ LOGGED="${LOGGED%% (Python *}"
 [ "$GATE" = "true" ] || fail "something connected before the disclosure was accepted"
 [ "$BUNDLED" = "true" ] && [ "$(resolve "$EXE")" = "$PY_R" ] || fail "the app did not start its bundled brain"
 case "$LINE" in
-  "brain python: "*" (Python "*", bundled in Freefall.app)") ;;
+  "brain python: "*" (Python "*", bundled in Glidewise.app)") ;;
   *) fail "the brain's startup log does not name the bundled interpreter" ;;
 esac
 [ "$(resolve "$LOGGED")" = "$PY_R" ] || fail "the brain's startup log names another interpreter: $LOGGED"

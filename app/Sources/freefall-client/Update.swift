@@ -1,5 +1,5 @@
 import Foundation
-import FreefallCore
+import GlidewiseCore
 
 /// `freefall-client update ...`: the app's updater without the UI, for app/scripts/e2e_update.sh.
 /// Same code path as "Check for Updates…" (UpdateCheck + UpdateInstaller);

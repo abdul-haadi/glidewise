@@ -246,7 +246,7 @@ impl Player {
             .name("freefall-voice".into())
             .spawn(move || {
                 if let Err(e) = run_player(rx) {
-                    eprintln!("freefall: voice output: {e}");
+                    eprintln!("glidewise: voice output: {e}");
                 }
             })
             .expect("voice thread");
@@ -319,7 +319,7 @@ where
                 }
             }
         },
-        |e| eprintln!("freefall: voice output: {e}"),
+        |e| eprintln!("glidewise: voice output: {e}"),
         None,
     )
     .map_err(|e| e.to_string())

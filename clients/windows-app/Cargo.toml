@@ -1,11 +1,11 @@
-# Freefall for Windows: the tray app (Tauri 2, WebView2 UI). See WINDOWS-PARITY.md.
+# Glidewise for Windows: the tray app (Tauri 2, WebView2 UI). See WINDOWS-PARITY.md.
 # Its own workspace, so the Tauri dependency tree never enters the main client
 # workspace (clients/Cargo.toml), which builds on macOS and Linux CI.
 [workspace]
 
 [package]
 name = "freefall-app"
-description = "Freefall for Windows (tray app)"
+description = "Glidewise for Windows (tray app)"
 version = "0.2.0"
 edition = "2024"
 rust-version = "1.85"
@@ -17,7 +17,7 @@ name = "freefall_app"
 path = "src/lib.rs"
 
 [[bin]]
-name = "Freefall"
+name = "Glidewise"
 path = "src/main.rs"
 
 [build-dependencies]

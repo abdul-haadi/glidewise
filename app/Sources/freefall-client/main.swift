@@ -1,8 +1,8 @@
 import AppKit
-import FreefallClient
-import FreefallCore
+import GlidewiseClient
+import GlidewiseCore
 
-// freefall-client: headless Freefall client. Same stack as the app, no menu-bar UI.
+// freefall-client: headless Glidewise client. Same stack as the app, no menu-bar UI.
 //
 //   freefall-client connect [--brain URL] [--mode background|dry-run|drive|guide] [--target-app NAME] [--capture screen|app]
 //               [--confirmations on|off] [--fps 4] [--text "task"] [--overlay] [--drive-consent] [--once SECONDS]

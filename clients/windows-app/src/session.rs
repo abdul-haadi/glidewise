@@ -278,7 +278,7 @@ fn run(o: &Opts, rx: &Receiver<ToSession>, emit: &dyn Fn(UiEvent)) -> Result<(),
             emit(UiEvent::Escape);
         }
         if decision == Decision::Interrupt {
-            emit(UiEvent::Note { text: "You took over: Freefall let go.".into() });
+            emit(UiEvent::Note { text: "You took over: Glidewise let go.".into() });
         }
         let event = c.pump(Duration::from_millis(100))?;
         match event {

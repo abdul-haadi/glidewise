@@ -11,9 +11,9 @@ function renderUpdate() {
   $("update-avail").hidden = !(a && a.status === "available");
   if (a) {
     if (a.status === "available") {
-      st.textContent = `Freefall ${a.version} is available.`;
+      st.textContent = `Glidewise ${a.version} is available.`;
       const mb = a.asset ? ` (${Math.round(a.asset.size / 1e6)} MB)` : "";
-      $("update-text").textContent = `Version ${a.version}${mb}. Verified against the signed release before it runs. Freefall restarts after installing.`;
+      $("update-text").textContent = `Version ${a.version}${mb}. Verified against the signed release before it runs. Glidewise restarts after installing.`;
     } else if (a.status === "error") {
       st.textContent = a.error || "The check failed.";
     } else {
@@ -54,7 +54,7 @@ $("update-notes").addEventListener("click", () => {
   if (a && (a.notes_url || a.releases_url)) call("open_page", { url: a.notes_url || a.releases_url });
 });
 $("rollback").addEventListener("click", async () => {
-  if (!confirm(`Install version ${update.rollback} again? Freefall restarts.`)) return;
+  if (!confirm(`Install version ${update.rollback} again? Glidewise restarts.`)) return;
   try {
     await invoke("update_rollback");
   } catch (e) {

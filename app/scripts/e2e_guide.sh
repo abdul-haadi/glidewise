@@ -9,7 +9,7 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 APP="$ROOT/app"
 PY="${PYTHON:-$ROOT/.venv/bin/python}"
-FREEFALL_CLIENT="$APP/.build/debug/freefall-client"
+GLIDEWISE_CLIENT="$APP/.build/debug/freefall-client"
 LOG="${E2E_LOG:-$ROOT/.scratch/e2e-guide}"
 PORT="${E2E_PORT:-8799}"  # not the app's 8765
 mkdir -p "$LOG"
@@ -24,7 +24,7 @@ echo "== FixtureApp (opened in the background, never activated)"
 pkill -x FixtureApp 2>/dev/null || true
 open -g -n "$APP/build/FixtureApp.app"
 sleep 2
-FIELD="$("$FREEFALL_CLIENT" locate --app FixtureApp --id search-field --in-app-frame)"
+FIELD="$("$GLIDEWISE_CLIENT" locate --app FixtureApp --id search-field --in-app-frame)"
 echo "   search-field at frame px $FIELD"
 FRONT_BEFORE="$(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true')"
 
@@ -37,22 +37,22 @@ printf '%s\n' 'say "Type what you want to find in the search box at the top."' \
   "point $FX $FY \"Search here\"" "click $FX $FY" 'type "Jev"' >"$LOG/script.txt"
 
 echo "== brain: serve --provider fake:scripted (port $PORT)"
-FREEFALL_FAKE_SCRIPT_FILE="$LOG/script.txt" PYTHONPATH="$ROOT/src" "$PY" \
+GLIDEWISE_FAKE_SCRIPT_FILE="$LOG/script.txt" PYTHONPATH="$ROOT/src" "$PY" \
   -c 'import sys; from freefall.cli import main; sys.exit(main())' \
   serve --port "$PORT" --provider fake:scripted --decider local >"$LOG/brain.log" 2>&1 &
 BRAINPID=$!
 sleep 2
 
 echo "== freefall-client connect --mode guide --target-app FixtureApp --overlay --text \"where do I search\""
-"$FREEFALL_CLIENT" connect --brain "ws://127.0.0.1:$PORT" --mode guide --target-app FixtureApp --overlay \
+"$GLIDEWISE_CLIENT" connect --brain "ws://127.0.0.1:$PORT" --mode guide --target-app FixtureApp --overlay \
   --text "where do I search" --once 14 >"$LOG/freefall-client.log" 2>&1 &
 CLIENTPID=$!
 wait "$CLIENTPID" || true
 CLIENTPID=""
 
 FRONT_AFTER="$(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true')"
-VALUE="$("$FREEFALL_CLIENT" read --app FixtureApp --id search-field)"
-RESULT="$("$FREEFALL_CLIENT" read --app FixtureApp --id result-label)"
+VALUE="$("$GLIDEWISE_CLIENT" read --app FixtureApp --id search-field)"
+RESULT="$("$GLIDEWISE_CLIENT" read --app FixtureApp --id result-label)"
 echo "== client log"
 grep -E "session.created|say |cmd |guide |overlay landed|error" "$LOG/freefall-client.log" || true
 

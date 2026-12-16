@@ -83,6 +83,26 @@ jobs:
           python -m pip install --disable-pip-version-check -e ".[dev]"
           python -m pytest -p no:cacheprovider
 
+  # The Windows tray app (Tauri 2) is its own Cargo workspace.
+  windows-app:
+    name: windows-app
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain (pinned)
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --no-self-update
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Tests
+        working-directory: clients/windows-app
+        run: cargo test --locked
+
   rust:
     name: rust-${{ matrix.name }}
     runs-on: ${{ matrix.os }}
@@ -115,14 +135,14 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           python -m pip install --disable-pip-version-check -e ".[dev]"
-          FREEFALL_PYTHON="$(python -c 'import sys; print(sys.executable)')"
-          export FREEFALL_PYTHON
+          GLIDEWISE_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          export GLIDEWISE_PYTHON
           rustup run "$RUST_TOOLCHAIN" cargo clippy --locked --manifest-path clients/Cargo.toml --workspace --all-targets -- -D warnings
           rustup run "$RUST_TOOLCHAIN" cargo test --locked --manifest-path clients/Cargo.toml
       - name: Windows end to end on the runner's desktop (fixture app, UI Automation, capture, hooks)
         if: runner.os == 'Windows'
         env:
-          FREEFALL_WINDOWS_E2E: "1"
+          GLIDEWISE_WINDOWS_E2E: "1"
         # One process per test, as the client runs: win::init and win::backends
         # once per process (src/lib.rs). Building them a second time in one
         # process is not supported yet.
@@ -159,7 +179,7 @@ jobs:
       - name: Install the brain for the client run
         run: |
           python -m pip install --disable-pip-version-check -e ".[dev]"
-          echo "FREEFALL_PYTHON=$(python -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
+          echo "GLIDEWISE_PYTHON=$(python -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
       - name: Rust toolchain (pinned)
         run: |
           rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal --no-self-update
@@ -199,7 +219,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
-      - name: One-command install (brain and Freefall.app, debug build)
+      - name: One-command install (brain and Glidewise.app, debug build)
         run: scripts/install.sh --debug
       - name: Doctor runs
         run: make doctor
@@ -278,12 +298,12 @@ jobs:
           comment-summary-in-pr: never
 
   # Build only, never published: needs the standalone Python archive and its
-  # SHA-256 as repository variables (FREEFALL_PY_URL, FREEFALL_PY_SHA256).
+  # SHA-256 as repository variables (GLIDEWISE_PY_URL, GLIDEWISE_PY_SHA256).
   msi:
     name: msi
     runs-on: windows-latest
     timeout-minutes: 30
-    if: vars.FREEFALL_PY_URL != '' && vars.FREEFALL_PY_SHA256 != ''
+    if: vars.GLIDEWISE_PY_URL != '' && vars.GLIDEWISE_PY_SHA256 != ''
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -296,6 +316,6 @@ jobs:
       - name: Build the MSI
         shell: pwsh
         env:
-          PY_URL: ${{ vars.FREEFALL_PY_URL }}
-          PY_SHA256: ${{ vars.FREEFALL_PY_SHA256 }}
+          PY_URL: ${{ vars.GLIDEWISE_PY_URL }}
+          PY_SHA256: ${{ vars.GLIDEWISE_PY_SHA256 }}
         run: clients/windows/packaging/build-msi.ps1 -PythonUrl "$env:PY_URL" -PythonSha256 "$env:PY_SHA256"

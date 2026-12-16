@@ -2,7 +2,7 @@
 //! models or describes the key. No screenshot, no prompt, nothing billed.
 //! Port of the macOS app's `KeyCheck`. The request goes where the brain will
 //! send that key: the company's own API, or the base URL set for it in
-//! `FREEFALL_<VENDOR>_BASE_URL`. A base URL the brain itself would refuse
+//! `GLIDEWISE_<VENDOR>_BASE_URL`. A base URL the brain itself would refuse
 //! never gets the key; the key is then saved without a check.
 
 use serde::Serialize;
@@ -137,7 +137,7 @@ pub fn verdict(status: Option<u16>, custom: bool) -> Verdict {
 /// The base URL the brain will use for this provider, from its environment.
 pub fn env_base_url(provider: &str) -> Option<String> {
     let r = route(provider)?;
-    std::env::var(format!("FREEFALL_{}_BASE_URL", r.vendor.to_ascii_uppercase())).ok().filter(|v| !v.trim().is_empty())
+    std::env::var(format!("GLIDEWISE_{}_BASE_URL", r.vendor.to_ascii_uppercase())).ok().filter(|v| !v.trim().is_empty())
 }
 
 /// Runs the check over the network (10 s timeout).

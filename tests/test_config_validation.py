@@ -19,7 +19,7 @@ def write(tmp_path, text: str):
 
 
 def test_utf8_config_from_windows_powershell(tmp_path, monkeypatch):
-    monkeypatch.delenv("FREEFALL_PROVIDER", raising=False)
+    monkeypatch.delenv("GLIDEWISE_PROVIDER", raising=False)
     path = tmp_path / "freefall.toml"
     path.write_bytes(BOM_UTF8 + b'provider = "fake:demo"\r\n')
     assert load_config(path).provider == "fake:demo"

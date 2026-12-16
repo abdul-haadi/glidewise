@@ -1,7 +1,7 @@
 import AppKit
 import AVFoundation
-import FreefallClient
-import FreefallCore
+import GlidewiseClient
+import GlidewiseCore
 
 /// `freefall-client connect`: the full client stack without the menu-bar UI.
 enum Connect {

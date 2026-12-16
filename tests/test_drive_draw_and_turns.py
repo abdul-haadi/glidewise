@@ -85,7 +85,7 @@ def test_max_turns_from_the_config_file_env_and_cli_still_apply(tmp_path, monkey
     toml = tmp_path / "t.toml"
     toml.write_text("max_turns = 4\n", encoding="utf-8")
     assert load_config(toml).turns_for("drive") == 4
-    monkeypatch.setenv("FREEFALL_MAX_TURNS", "8")
+    monkeypatch.setenv("GLIDEWISE_MAX_TURNS", "8")
     assert load_config(toml).turns_for("drive") == 8
     args = build_parser().parse_args(["run", "--config", str(toml), "--max-turns", "3", "--text", "x"])
     assert _config_from_args(args).turns_for("drive") == 3

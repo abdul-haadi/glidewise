@@ -14,7 +14,7 @@ fn main() {
     println!("opened app: {t:?} {:?}", t.and_then(|t| win::probe::image_path(t.pid)));
     let Some(t) = t else { return };
     std::thread::sleep(std::time::Duration::from_millis(500));
-    let events = [PlannedEvent::Unicode { text: "hello from Freefall".into() }];
+    let events = [PlannedEvent::Unicode { text: "hello from Glidewise".into() }];
     println!("type: {:?}", input.post(&events, Mode::Background, Some(t)));
     println!("pid={}", t.pid);
 }

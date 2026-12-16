@@ -12,7 +12,7 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 APP="$ROOT/app"
 PY="${PYTHON:-python3}"
-FREEFALL_CLIENT="$APP/.build/debug/freefall-client"
+GLIDEWISE_CLIENT="$APP/.build/debug/freefall-client"
 LOG="${E2E_LOG:-$ROOT/.scratch/e2e}"
 mkdir -p "$LOG"
 cleanup() {
@@ -32,19 +32,19 @@ echo "== FixtureApp (opened in the background, never activated)"
 pkill -x FixtureApp 2>/dev/null || true
 open -g -n "$APP/build/FixtureApp.app"
 sleep 2
-FIELD="$("$FREEFALL_CLIENT" locate --app FixtureApp --id search-field --in-app-frame)"
-BUTTON="$("$FREEFALL_CLIENT" locate --app FixtureApp --id search-button --in-app-frame)"
+FIELD="$("$GLIDEWISE_CLIENT" locate --app FixtureApp --id search-field --in-app-frame)"
+BUTTON="$("$GLIDEWISE_CLIENT" locate --app FixtureApp --id search-button --in-app-frame)"
 echo "   search-field at frame px $FIELD, search-button at $BUTTON"
 FRONT_BEFORE="$(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true')"
 
 echo "== freefall-client connect --mode background --target-app FixtureApp --capture app (Private mode)"
-"$FREEFALL_CLIENT" connect --brain ws://127.0.0.1:8765 --mode background --target-app FixtureApp --capture app --confirm yes --once 40 \
+"$GLIDEWISE_CLIENT" connect --brain ws://127.0.0.1:8765 --mode background --target-app FixtureApp --capture app --confirm yes --once 40 \
   >"$LOG/freefall-client.log" 2>&1 &
 CLIENTPID=$!
 sleep 4
 
 echo "== frame guard: frames must show only FixtureApp"
-SEND="$("$FREEFALL_CLIENT" locate --app FixtureApp --id send-button)"
+SEND="$("$GLIDEWISE_CLIENT" locate --app FixtureApp --id send-button)"
 PYTHONPATH="$ROOT/src" "$PY" "$APP/scripts/frame_guard.py" "$FIELD" "$BUTTON" "$SEND"
 
 echo "== brain act (through the safety gate and computer.commands)"
@@ -52,8 +52,8 @@ echo "== brain act (through the safety gate and computer.commands)"
 sleep 1
 
 FRONT_AFTER="$(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true')"
-VALUE="$("$FREEFALL_CLIENT" read --app FixtureApp --id search-field)"
-RESULT="$("$FREEFALL_CLIENT" read --app FixtureApp --id result-label)"
+VALUE="$("$GLIDEWISE_CLIENT" read --app FixtureApp --id search-field)"
+RESULT="$("$GLIDEWISE_CLIENT" read --app FixtureApp --id result-label)"
 echo "== client log"
 grep -E "session.created|cmd |nack|error|safety" "$LOG/freefall-client.log" || true
 echo "== AX read-back: field=[$VALUE] result=[$RESULT]"

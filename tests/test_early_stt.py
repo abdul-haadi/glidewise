@@ -190,10 +190,10 @@ def test_an_unknown_setting_is_an_error():
 def test_an_unknown_setting_is_a_config_error_naming_the_choices(monkeypatch):
     from freefall.config import ConfigError, load_config
 
-    monkeypatch.setenv("FREEFALL_STT_EARLY", "sometimes")
+    monkeypatch.setenv("GLIDEWISE_STT_EARLY", "sometimes")
     with pytest.raises(ConfigError, match="stt_early must be auto, on or off"):
         load_config(overrides={})
-    monkeypatch.setenv("FREEFALL_STT_EARLY", " ON ")
+    monkeypatch.setenv("GLIDEWISE_STT_EARLY", " ON ")
     assert load_config(overrides={}).stt_early == "on"
 
 

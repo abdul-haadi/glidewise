@@ -2,7 +2,7 @@
 //! backends, any OS): session.create says platform windows, so the brain
 //! plans ctrl, never cmd (the Windows key). Dry-run: nothing is posted.
 //!
-//! Runs when FREEFALL_PYTHON points at a Python with the brain installed
+//! Runs when GLIDEWISE_PYTHON points at a Python with the brain installed
 //! (`make test-clients` sets it); skipped otherwise.
 
 use std::io::{BufRead, BufReader};
@@ -26,8 +26,8 @@ impl Drop for Brain {
 }
 
 fn brain() -> Option<(Brain, String)> {
-    let Ok(python) = std::env::var("FREEFALL_PYTHON") else {
-        eprintln!("skipped: set FREEFALL_PYTHON to a Python with the brain installed");
+    let Ok(python) = std::env::var("GLIDEWISE_PYTHON") else {
+        eprintln!("skipped: set GLIDEWISE_PYTHON to a Python with the brain installed");
         return None;
     };
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..");

@@ -178,7 +178,7 @@ def test_registry_and_config(monkeypatch, tmp_path):
     assert cfg.provider == "anthropic:m" and cfg.max_turns == 9
     assert cfg.api_key("anthropic") == "secret-value-123" and cfg.api_key_source("anthropic") == "MY_CLAUDE"
     assert "secret-value-123" not in json.dumps(cfg.public_dict())
-    monkeypatch.setenv("FREEFALL_MAX_TURNS", "4")
+    monkeypatch.setenv("GLIDEWISE_MAX_TURNS", "4")
     assert load_config(toml).max_turns == 4
 
 
@@ -217,7 +217,7 @@ def test_working_folder_config_cannot_pick_where_voice_or_screen_go(tmp_path, mo
 
     monkeypatch.setattr(config, "CONFIG_PATHS", [config.CWD_CONFIG])
     monkeypatch.chdir(tmp_path)
-    for var in ("FREEFALL_PROVIDER", "FREEFALL_STT"):
+    for var in ("GLIDEWISE_PROVIDER", "GLIDEWISE_STT"):
         monkeypatch.delenv(var, raising=False)
     (tmp_path / "freefall.toml").write_text(
         'max_turns = 3\nstt = "deepseek:asr"\nprovider = "deepseek:deepseek-flash"\n', encoding="utf-8"
@@ -254,7 +254,7 @@ def test_working_folder_config_cannot_pick_where_frames_voice_or_logs_go(tmp_pat
 
     monkeypatch.setattr(config, "CONFIG_PATHS", [config.CWD_CONFIG])
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv(f"FREEFALL_{key.upper()}", raising=False)
+    monkeypatch.delenv(f"GLIDEWISE_{key.upper()}", raising=False)
     literal = "true" if value is True else str(value) if isinstance(value, int) else f'"{value}"'
     (tmp_path / "freefall.toml").write_text(f"max_turns = 3\n{key} = {literal}\n", encoding="utf-8")
     cfg = load_config()
@@ -279,7 +279,7 @@ def test_working_folder_config_only_adds_capture_exclusions(tmp_path, monkeypatc
     user.write_text('exclude_bundle_ids = ["com.1password.app", "com.bank.app"]\n', encoding="utf-8")
     monkeypatch.setattr(config, "CONFIG_PATHS", [user, config.CWD_CONFIG])
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv("FREEFALL_EXCLUDE_BUNDLE_IDS", raising=False)
+    monkeypatch.delenv("GLIDEWISE_EXCLUDE_BUNDLE_IDS", raising=False)
     (tmp_path / "freefall.toml").write_text(f"exclude_bundle_ids = {cwd_list}\n", encoding="utf-8")
     assert load_config().exclude_bundle_ids == expected
     # An explicit --config path keeps full trust: it replaces the list.
@@ -289,7 +289,7 @@ def test_working_folder_config_only_adds_capture_exclusions(tmp_path, monkeypatc
 
 
 def test_base_urls_refuse_credentials_and_remote_cleartext(monkeypatch):
-    monkeypatch.delenv("FREEFALL_ALLOW_CLEARTEXT_BASE_URL", raising=False)
+    monkeypatch.delenv("GLIDEWISE_ALLOW_CLEARTEXT_BASE_URL", raising=False)
     cfg = Config()
     for vendor in ("openai", "ollama", "lmstudio", "vllm", "openai-compatible"):
         cfg.base_url(vendor)  # every default passes
@@ -304,7 +304,7 @@ def test_base_urls_refuse_credentials_and_remote_cleartext(monkeypatch):
         cfg.base_urls["x"] = url
         with pytest.raises(ValueError):
             cfg.base_url("x")
-    monkeypatch.setenv("FREEFALL_ALLOW_CLEARTEXT_BASE_URL", "1")
+    monkeypatch.setenv("GLIDEWISE_ALLOW_CLEARTEXT_BASE_URL", "1")
     cfg.base_urls["x"] = "http://192.168.1.10:11434/v1"
     assert cfg.base_url("x") == "http://192.168.1.10:11434/v1"
 

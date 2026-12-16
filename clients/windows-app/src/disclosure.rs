@@ -1,5 +1,5 @@
-//! What Freefall tells people about the data it sends, and to whom.
-//! Port of the macOS app's `Disclosure` (FreefallCore/Disclosure.swift), with
+//! What Glidewise tells people about the data it sends, and to whom.
+//! Port of the macOS app's `Disclosure` (GlidewiseCore/Disclosure.swift), with
 //! "this PC" for "this Mac". Pure, so the wording is tested.
 
 use std::collections::BTreeSet;
@@ -52,7 +52,7 @@ pub fn planner_name(provider: &str, model: &str) -> Option<String> {
     }
 }
 
-/// Who receives data while Freefall runs: the planner's company, the Live
+/// Who receives data while Glidewise runs: the planner's company, the Live
 /// model's (only while Live is on), and OpenAI when its key is saved
 /// (push-to-talk speech-to-text and the safety check).
 pub fn recipients(provider: &str, model: &str, live_provider: Option<&str>, openai_key: bool) -> Vec<String> {
@@ -86,11 +86,11 @@ pub fn list(names: &[String]) -> String {
 /// The screen shown once before any frame is sent.
 pub fn first_run(recipients: &[String]) -> String {
     if recipients.is_empty() {
-        return "Freefall reads your screen and the text of the app you are using on this PC only, while it is running."
+        return "Glidewise reads your screen and the text of the app you are using on this PC only, while it is running."
             .into();
     }
     format!(
-        "Freefall sends your screen, your voice and the text of the app you are using to {}, while it is running.",
+        "Glidewise sends your screen, your voice and the text of the app you are using to {}, while it is running.",
         list(recipients)
     )
 }

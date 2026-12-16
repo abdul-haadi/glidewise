@@ -1,4 +1,4 @@
-//! Freefall's safety gate in Rust (Rust brain phase 1).
+//! Glidewise's safety gate in Rust (Rust brain phase 1).
 //!
 //! This crate holds the parts of `freefall/safety/gate.py` that are pure
 //! rules: the hard deny rules on typed text, the always-confirm key

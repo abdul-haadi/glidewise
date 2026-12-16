@@ -1,7 +1,7 @@
 //! A small local memory of the user's recent tasks and stated preferences.
-//! Port of the macOS app's `MemoryStore` (FreefallCore/Memory.swift).
+//! Port of the macOS app's `MemoryStore` (GlidewiseCore/Memory.swift).
 //!
-//! Stored only in `%USERPROFILE%\.freefall\memory.json` (the brain's data
+//! Stored only in `%USERPROFILE%\.glidewise\memory.json` (the brain's data
 //! folder, as on macOS). It leaves the PC only inside the planner prompt sent
 //! to the model the user chose (`memory.set`). Viewable and clearable in
 //! Settings > Privacy. Only tasks the user started are kept; anything that
@@ -38,7 +38,7 @@ impl Contents {
 }
 
 pub fn default_dir() -> PathBuf {
-    std::env::var_os("USERPROFILE").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join(".freefall")
+    std::env::var_os("USERPROFILE").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join(".glidewise")
 }
 
 pub struct Store {

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Freefall's own windows: core events and window controls only.",
+  "description": "Glidewise's own windows: core events and window controls only.",
   "windows": ["settings", "popover", "command", "onboarding", "talk", "pill", "overlay-*"],
   "permissions": ["core:default"]
 }

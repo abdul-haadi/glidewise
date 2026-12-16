@@ -1,0 +1,58 @@
+<!--
+  Glidewise for Windows: the tray app (bin\Glidewise.exe), the command-line
+  client (bin\freefall-windows.exe) and the bundled brain (a standalone
+  CPython with the brain and its pinned dependencies). WiX Toolset 5, built by
+  build-msi.ps1, which stages the files and passes the two variables below.
+  Per-machine install into Program Files; bin\ goes on PATH; a Start menu
+  entry starts the tray app. Downgrades are allowed so Settings > About can
+  roll back to the installer it kept.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+      Name="Glidewise"
+      Manufacturer="Glidewise"
+      Version="$(var.Version)"
+      UpgradeCode="E530C064-4570-4519-BB1C-C0D76C657655"
+      Scope="perMachine"
+      Compressed="yes">
+    <MajorUpgrade AllowDowngrades="yes" />
+
+    <!-- The tray app's windows are WebView2: refuse to install without the runtime. -->
+    <Property Id="WEBVIEW2_MACHINE">
+      <RegistrySearch Id="WebView2Machine" Root="HKLM" Key="SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" Name="pv" Type="raw" />
+    </Property>
+    <Property Id="WEBVIEW2_USER">
+      <RegistrySearch Id="WebView2User" Root="HKCU" Key="Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" Name="pv" Type="raw" />
+    </Property>
+    <Launch Condition="Installed OR WEBVIEW2_MACHINE OR WEBVIEW2_USER"
+            Message="Glidewise needs the Microsoft Edge WebView2 Runtime. Install it from https://go.microsoft.com/fwlink/p/?LinkId=2124703, then run this installer again." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Glidewise" />
+    </StandardDirectory>
+
+    <!-- Everything build-msi.ps1 staged: bin\, brain\, freefall-brain.cmd, LICENSE. -->
+    <ComponentGroup Id="Staged" Directory="INSTALLFOLDER">
+      <Files Include="$(var.StageDir)\**" />
+    </ComponentGroup>
+
+    <Component Id="PathEntry" Directory="INSTALLFOLDER" Guid="8152E478-6215-4F17-918D-586182EF8C97">
+      <Environment Id="GlidewisePath" Name="PATH" Value="[INSTALLFOLDER]bin" Permanent="no" Part="last" Action="set" System="yes" />
+    </Component>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="8D21BC44-DC1F-496A-94FB-D032E42C887B">
+        <Shortcut Id="GlidewiseShortcut" Name="Glidewise" Description="Talk, it clicks."
+                  Target="[INSTALLFOLDER]bin\Glidewise.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKLM" Key="Software\Glidewise" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Glidewise" Level="1">
+      <ComponentGroupRef Id="Staged" />
+      <ComponentRef Id="PathEntry" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+</Wix>

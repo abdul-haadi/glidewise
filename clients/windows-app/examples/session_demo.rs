@@ -9,7 +9,7 @@ fn main() {
     let (tx, rx) = std::sync::mpsc::channel();
     let h = session::spawn(
         {
-            let guide = std::env::var("FREEFALL_DEMO_GUIDE").is_ok();
+            let guide = std::env::var("GLIDEWISE_DEMO_GUIDE").is_ok();
             Opts { brain_url: url, mode: if guide { Mode::Guide } else { Mode::DryRun }, drive_consent: false, private: None, countdown: 3, draw: guide }
         },
         move |e| {

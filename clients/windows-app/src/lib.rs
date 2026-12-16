@@ -1,4 +1,4 @@
-//! Freefall for Windows: the tray app. See WINDOWS-PARITY.md.
+//! Glidewise for Windows: the tray app. See WINDOWS-PARITY.md.
 //!
 //! M1: a tray icon with a status tooltip and menu, one instance per user, the
 //! local brain started and supervised by the app, settings in `%APPDATA%`, API
@@ -13,7 +13,7 @@
 //! shortcut recorder, microphone choice and on-device speech models.
 //! M5: the overlay: a companion that follows the pointer and flies to where it
 //! is about to act, the confirmation pill next to it, and the model's
-//! drawings (Guide); one Esc clears them. Freefall's windows stay out of the
+//! drawings (Guide); one Esc clears them. Glidewise's windows stay out of the
 //! frames it sends.
 //! M7: History (tasks by day, six clocks, Replay, Copy log), Memory, App
 //! notes (through the brain's `notes` command) and Live mode.
@@ -99,7 +99,7 @@ pub struct App {
 }
 
 fn exe_path() -> PathBuf {
-    std::env::current_exe().unwrap_or_else(|_| PathBuf::from("Freefall.exe"))
+    std::env::current_exe().unwrap_or_else(|_| PathBuf::from("Glidewise.exe"))
 }
 
 fn exe_dir() -> PathBuf {
@@ -193,7 +193,7 @@ fn status_line(status: &brain::Status, s: &Settings) -> String {
     }
 }
 
-/// Tray tooltip: what Freefall is doing and where the screen goes.
+/// Tray tooltip: what Glidewise is doing and where the screen goes.
 fn refresh_tooltip(app: &AppHandle) {
     let state = app.state::<App>();
     let s = state.settings.lock().unwrap().clone();
@@ -205,7 +205,7 @@ fn refresh_tooltip(app: &AppHandle) {
         label
     };
     // Windows cuts tray tooltips at 127 characters.
-    let tip: String = format!("Freefall: {first}\n{}", disclosure::short(&recipients(&s))).chars().take(127).collect();
+    let tip: String = format!("Glidewise: {first}\n{}", disclosure::short(&recipients(&s))).chars().take(127).collect();
     if let Some(tray) = state.tray.lock().unwrap().as_ref() {
         let _ = tray.set_tooltip(Some(&tip));
     }
@@ -416,7 +416,7 @@ fn with_session(app: &AppHandle, m: session::ToSession) -> Result<(), String> {
     if !s.consent.covers(&recipients(&s)) {
         show_popover(app, None);
         let _ = app.emit("needs-consent", ());
-        return Err("Accept what Freefall sends first.".into());
+        return Err("Accept what Glidewise sends first.".into());
     }
     if let brain::Status::Failed(why) = &*state.status.lock().unwrap() {
         return Err(why.clone());
@@ -505,7 +505,7 @@ fn on_session_event(app: &AppHandle, e: session::UiEvent) {
 fn send_text(app: AppHandle, text: String) -> Result<(), String> {
     let t = text.trim();
     if t.is_empty() {
-        return Err("Type what you want Freefall to do.".into());
+        return Err("Type what you want Glidewise to do.".into());
     }
     with_session(&app, session::ToSession::Text(t.to_string()))
 }
@@ -800,7 +800,7 @@ fn set_shortcut(app: AppHandle, kind: String, accel: String) -> Result<String, S
 fn test_voice(app: AppHandle) {
     let state = app.state::<App>();
     state.speaker.stop();
-    state.speaker.say("This is how Freefall sounds when it answers you.");
+    state.speaker.say("This is how Glidewise sounds when it answers you.");
 }
 
 pub const SPEECH_MODELS: [&str; 4] = ["parakeet:v3", "canary:180m-flash", "whisper:small", "whisper:turbo"];
@@ -843,7 +843,7 @@ async fn speech_models() -> Result<SpeechModels, String> {
         }
         let note = match runtime.as_str() {
             "needs-runtime" => Some(
-                "On-device speech is not part of this brain yet. In the Freefall folder run: .venv\\Scripts\\pip install -e .[local-stt]".into(),
+                "On-device speech is not part of this brain yet. In the Glidewise folder run: .venv\\Scripts\\pip install -e .[local-stt]".into(),
             ),
             "unavailable" => Some("On-device speech needs Python 3.12 or 3.13 in the brain.".into()),
             _ => None,
@@ -892,7 +892,7 @@ async fn remove_speech_model(model: String) -> Result<(), String> {
 // MARK: - Overlay (M5)
 
 /// Keep a window out of every screen capture (Windows 10 2004 and later):
-/// Freefall's own windows never reach the model.
+/// Glidewise's own windows never reach the model.
 fn hide_from_capture(w: &WebviewWindow) -> bool {
     #[cfg(windows)]
     {
@@ -919,7 +919,7 @@ fn hide_from_capture(w: &WebviewWindow) -> bool {
     }
 }
 
-/// A line in `%LOCALAPPDATA%\Freefall\Logs\app.log` (problems only; never keys or screen content).
+/// A line in `%LOCALAPPDATA%\Glidewise\Logs\app.log` (problems only; never keys or screen content).
 pub fn app_log(msg: &str) {
     use std::io::Write;
     let p = settings::local_dir().join("Logs").join("app.log");
@@ -966,7 +966,7 @@ fn build_overlays(app: &AppHandle) -> tauri::Result<()> {
     for (i, m) in monitors.iter().enumerate() {
         let label = format!("overlay-{i}");
         let w = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("overlay.html".into()))
-            .title("Freefall overlay")
+            .title("Glidewise overlay")
             .decorations(false)
             .transparent(true)
             .shadow(false)
@@ -1189,7 +1189,7 @@ fn history_clear(app: AppHandle) -> Result<(), String> {
     h.save(&settings::roaming_dir().join("history.json")).map_err(|e| e.to_string())
 }
 
-/// Replay a task as a dry run: Freefall plans it again on the screen now and
+/// Replay a task as a dry run: Glidewise plans it again on the screen now and
 /// posts nothing. The brain starts it as a model task (never remembered).
 #[tauri::command]
 fn history_replay(app: AppHandle, id: String) -> Result<(), String> {
@@ -1210,7 +1210,7 @@ pub fn show_history(app: &AppHandle) {
         return;
     }
     if let Ok(w) = WebviewWindowBuilder::new(app, "history", WebviewUrl::App("history.html".into()))
-        .title("Freefall History")
+        .title("Glidewise History")
         .inner_size(860.0, 560.0)
         .min_inner_size(640.0, 400.0)
         .center()
@@ -1396,7 +1396,7 @@ async fn update_check(app: AppHandle) -> Result<UpdateView, String> {
     Ok(update_view(&app))
 }
 
-/// Run an installer, then start Freefall again: msiexec waits for this app to
+/// Run an installer, then start Glidewise again: msiexec waits for this app to
 /// quit (its files are replaced), then the new version starts.
 fn install_and_restart(app: &AppHandle, msi: &Path) -> Result<(), String> {
     #[cfg(windows)]
@@ -1457,7 +1457,7 @@ async fn update_install(app: AppHandle) -> Result<(), String> {
             updates::signed_by(&path, &publisher)?;
         }
         // Kept under its version: the next update can roll back to it.
-        let keep = dir.join(format!("Freefall-{version}-x64.msi"));
+        let keep = dir.join(format!("Glidewise-{version}-x64.msi"));
         if path != keep {
             std::fs::rename(&path, &keep).or_else(|_| std::fs::copy(&path, &keep).map(|_| ())).map_err(|e| e.to_string())?;
         }
@@ -1503,7 +1503,7 @@ fn daily_update_check(app: &AppHandle) {
             && a.status == "available"
         {
             let v = a.version.unwrap_or_default();
-            let _ = app.emit("session", session::UiEvent::Note { text: format!("Freefall {v} is available: Settings > About.") });
+            let _ = app.emit("session", session::UiEvent::Note { text: format!("Glidewise {v} is available: Settings > About.") });
         }
     });
 }
@@ -1595,7 +1595,7 @@ fn onboarding_move(app: AppHandle, action: String) -> Result<OnboardingView, Str
     };
     if !moved {
         return Err(match (action.as_str(), step) {
-            (_, onboarding::Step::Share) => "Accept what Freefall sends first.".into(),
+            (_, onboarding::Step::Share) => "Accept what Glidewise sends first.".into(),
             _ => "Not yet.".into(),
         });
     }
@@ -1675,7 +1675,7 @@ fn practice_run(app: AppHandle, instant: bool) -> Result<(), String> {
     let state = app.state::<App>();
     let s = state.settings.lock().unwrap().clone();
     if !state.flow.lock().unwrap().may_send(facts(&app)) {
-        return Err("Accept what Freefall sends first.".into());
+        return Err("Accept what Glidewise sends first.".into());
     }
     if !instant && let Some(why) = key_missing(&s) {
         return Err(why);
@@ -1705,7 +1705,7 @@ pub fn show_onboarding(app: &AppHandle) {
         return;
     }
     if let Ok(w) = WebviewWindowBuilder::new(app, "onboarding", WebviewUrl::App("onboarding.html".into()))
-        .title("Welcome to Freefall")
+        .title("Welcome to Glidewise")
         .inner_size(760.0, 620.0)
         .min_inner_size(640.0, 540.0)
         .center()
@@ -1728,7 +1728,7 @@ pub fn show_settings(app: &AppHandle) {
         return;
     }
     if let Ok(w) = WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("settings.html".into()))
-        .title("Freefall Settings")
+        .title("Glidewise Settings")
         .inner_size(640.0, 720.0)
         .min_inner_size(520.0, 480.0)
         .center()
@@ -1742,7 +1742,7 @@ pub fn show_settings(app: &AppHandle) {
 /// confirmation is waiting in it).
 fn flyout(app: &AppHandle, label: &str, url: &str, w: f64, h: f64) -> tauri::Result<WebviewWindow> {
     let win = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
-        .title("Freefall")
+        .title("Glidewise")
         .inner_size(w, h)
         .decorations(false)
         .resizable(false)
@@ -1841,15 +1841,15 @@ fn quit(app: &AppHandle) {
 
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     let status = MenuItem::with_id(app, "status", "Starting…", false, None::<&str>)?;
-    let open = MenuItem::with_id(app, "open", "Open Freefall", true, None::<&str>)?;
-    let command = MenuItem::with_id(app, "command", "Ask Freefall…", true, None::<&str>)?;
+    let open = MenuItem::with_id(app, "open", "Open Glidewise", true, None::<&str>)?;
+    let command = MenuItem::with_id(app, "command", "Ask Glidewise…", true, None::<&str>)?;
     let restart = MenuItem::with_id(app, "restart", "Restart the brain", true, None::<&str>)?;
     let log = MenuItem::with_id(app, "log", "Show the brain log", true, None::<&str>)?;
     let demo = MenuItem::with_id(app, "overlay-demo", "Show the overlay demo", true, None::<&str>)?;
     let hist = MenuItem::with_id(app, "history", "History…", true, None::<&str>)?;
     let upd = MenuItem::with_id(app, "updates", "Check for updates…", true, None::<&str>)?;
     let settings_item = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
-    let quit_item = MenuItem::with_id(app, "quit", "Quit Freefall", true, None::<&str>)?;
+    let quit_item = MenuItem::with_id(app, "quit", "Quit Glidewise", true, None::<&str>)?;
     let sep = || PredefinedMenuItem::separator(app);
     let menu = Menu::with_items(
         app,
@@ -1857,7 +1857,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     )?;
     let tray = TrayIconBuilder::with_id("freefall")
         .icon(app.default_window_icon().cloned().expect("app icon"))
-        .tooltip("Freefall")
+        .tooltip("Glidewise")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id().as_ref() {
@@ -1993,7 +1993,7 @@ pub fn run() {
             flyout(app.handle(), "command", "command.html", 600.0, 64.0)?;
             for (label, url, w, h) in [("talk", "talk.html", 320.0, 60.0), ("pill", "pill.html", 360.0, 110.0)] {
                 let win = WebviewWindowBuilder::new(app.handle(), label, WebviewUrl::App(url.into()))
-                    .title("Freefall")
+                    .title("Glidewise")
                     .inner_size(w, h)
                     .decorations(false)
                     .resizable(false)
@@ -2023,9 +2023,9 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("Freefall failed to start");
+        .expect("Glidewise failed to start");
     app.run(|app, event| match event {
-        // Closing the last window keeps Freefall in the tray; Quit exits.
+        // Closing the last window keeps Glidewise in the tray; Quit exits.
         RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
         RunEvent::Exit => {
             let state = app.state::<App>();
