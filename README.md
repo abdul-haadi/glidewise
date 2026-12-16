@@ -6,7 +6,7 @@
   </picture>
 </h1>
 
-<p align="center"><b>Talk to your Windows PC. It does the clicking.</b></p>
+<p align="center"><b>The open-source OpenAI Skydive alternative for Windows.<br>Talk to your PC. It does the clicking.</b></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
@@ -17,6 +17,21 @@
 Glidewise is a voice and screen agent for Windows. Hold a shortcut, say what you want ("open Notepad and write a shopping list", "reply to the last email in Outlook"), and Glidewise watches the screen and does it with the mouse and keyboard. It works with the model you choose: OpenAI, Anthropic, Google Gemini, OpenRouter, or a model running on your own PC.
 
 Glidewise is built on [Freefall](https://github.com/walidboulanouar/freefall), an open-source voice and screen agent for macOS. Glidewise adds a native Windows app and installer. See [Credits](#credits).
+
+## An OpenAI Skydive alternative for Windows
+
+OpenAI Skydive lets ChatGPT operate your computer by voice, but it runs only in the ChatGPT app for **Mac**. As of December 2026, OpenAI says Windows is coming "soon" and has given no date. Glidewise does the same kind of job on **Windows 10 and 11** today, and it's free and open source.
+
+| | Glidewise | OpenAI Skydive |
+|---|---|---|
+| Runs on Windows | **Yes**, Windows 10 and 11 | No, Mac only (Windows "soon") |
+| Source code | Open source (MIT) | Closed |
+| Models | Any: OpenAI, Anthropic Claude, Google Gemini, OpenRouter, or a local model | OpenAI only |
+| Price | Free. You pay your model provider for what you use, or nothing with a local model | Needs ChatGPT Pro or Business Premium |
+| Works without moving your mouse | Yes, Background mode | Not stated |
+| Asks before sending, deleting or paying | Yes, enforced in code on your PC | Not stated |
+
+*Skydive facts are as of 17 December 2026 and may change. OpenAI and Skydive are trademarks of OpenAI. Glidewise isn't affiliated with or endorsed by OpenAI.*
 
 ## Install
 
