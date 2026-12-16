@@ -616,7 +616,9 @@ def plan(env: dict[str, str]) -> dict:
     """
     identity = env.get("GLIDEWISE_SIGN_ID", "").strip()
     profile = env.get("GLIDEWISE_NOTARY_PROFILE", "").strip()
-    key = [env.get(k, "").strip() for k in ("GLIDEWISE_NOTARY_KEY", "GLIDEWISE_NOTARY_KEY_ID", "GLIDEWISE_NOTARY_ISSUER")]
+    key = [
+        env.get(k, "").strip() for k in ("GLIDEWISE_NOTARY_KEY", "GLIDEWISE_NOTARY_KEY_ID", "GLIDEWISE_NOTARY_ISSUER")
+    ]
     notary: list[str] = []
     missing: list[str] = []
     if profile:
@@ -627,7 +629,9 @@ def plan(env: dict[str, str]) -> dict:
         names = ("GLIDEWISE_NOTARY_KEY", "GLIDEWISE_NOTARY_KEY_ID", "GLIDEWISE_NOTARY_ISSUER")
         missing = [n for n, v in zip(names, key) if not v]
     else:
-        missing = ["GLIDEWISE_NOTARY_PROFILE (or GLIDEWISE_NOTARY_KEY, GLIDEWISE_NOTARY_KEY_ID, GLIDEWISE_NOTARY_ISSUER)"]
+        missing = [
+            "GLIDEWISE_NOTARY_PROFILE (or GLIDEWISE_NOTARY_KEY, GLIDEWISE_NOTARY_KEY_ID, GLIDEWISE_NOTARY_ISSUER)"
+        ]
     if not identity:
         return {
             "mode": "adhoc",

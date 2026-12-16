@@ -182,7 +182,11 @@ impl<T: Transport> Client<T> {
         if !self.cfg.draw {
             return Ok(());
         }
-        let e = brain::DrawEvent { kind, ids: (!ids.is_empty()).then_some(ids), by: Some(by) };
+        let e = brain::DrawEvent {
+            kind,
+            ids: (!ids.is_empty()).then_some(ids),
+            by: Some(by),
+        };
         self.send(ev::DRAW_EVENT, &e)
     }
 
@@ -213,7 +217,13 @@ impl<T: Transport> Client<T> {
         {
             return Err("draw_secure_field: a password field is there; nothing is drawn over it".into());
         }
-        self.draws.push(Drawing { cmd_id: c.cmd_id.clone(), line: c.line.clone(), region: m.region, frame: m.frame, element });
+        self.draws.push(Drawing {
+            cmd_id: c.cmd_id.clone(),
+            line: c.line.clone(),
+            region: m.region,
+            frame: m.frame,
+            element,
+        });
         Ok(json!({ "via": "overlay" }))
     }
 
@@ -568,13 +578,23 @@ impl<T: Transport> Client<T> {
             }
             BrainEvent::Safety { started, event } => {
                 if event.withdrawn == Some(true) {
-                    self.previews.push(Preview { cmd_id: event.cmd_id.clone(), x: 0.0, y: 0.0, withdrawn: true });
+                    self.previews.push(Preview {
+                        cmd_id: event.cmd_id.clone(),
+                        x: 0.0,
+                        y: 0.0,
+                        withdrawn: true,
+                    });
                 } else if *started
                     && let Some(t) = &event.target
                     && let Some(m) = self.mapping_for(event.frame_seq)
                 {
                     let g = rect_to_global(&m, [t.x, t.y, 0.0, 0.0]);
-                    self.previews.push(Preview { cmd_id: event.cmd_id.clone(), x: g[0], y: g[1], withdrawn: false });
+                    self.previews.push(Preview {
+                        cmd_id: event.cmd_id.clone(),
+                        x: g[0],
+                        y: g[1],
+                        withdrawn: false,
+                    });
                 }
             }
             BrainEvent::Ink(i) => {
@@ -588,7 +608,13 @@ impl<T: Transport> Client<T> {
                     _ => None,
                 };
                 if let (Some(line), true, Some(m)) = (line, self.cfg.draw, self.mapping_for(None)) {
-                    self.draws.push(Drawing { cmd_id: String::new(), line, region: m.region, frame: m.frame, element: None });
+                    self.draws.push(Drawing {
+                        cmd_id: String::new(),
+                        line,
+                        region: m.region,
+                        frame: m.frame,
+                        element: None,
+                    });
                 }
             }
             BrainEvent::TaskUpdated(_)
@@ -673,7 +699,12 @@ impl<T: Transport> Client<T> {
         // the app the last of those reached. Element lines still need a
         // chosen app (their tables come only from one).
         let roaming = self.cfg.mode == Mode::Background && target.is_none() && !line.is_element();
-        safety::check_mode(self.cfg.mode, c.mode, self.cfg.drive_consent, target.is_some() || roaming)?;
+        safety::check_mode(
+            self.cfg.mode,
+            c.mode,
+            self.cfg.drive_consent,
+            target.is_some() || roaming,
+        )?;
         if line.is_element() {
             return self.run_element(c, &line);
         }
@@ -823,7 +854,9 @@ impl<T: Transport> Client<T> {
             }
         }
         if self.cfg.mode == Mode::DryRun {
-            return Ok(json!({ "via": "dry-run", "planned": [format!("copy picture {:.0} {:.0} {:.0} {:.0}", g[0], g[1], g[2], g[3])] }));
+            return Ok(
+                json!({ "via": "dry-run", "planned": [format!("copy picture {:.0} {:.0} {:.0} {:.0}", g[0], g[1], g[2], g[3])] }),
+            );
         }
         self.b.capture.copy_picture(g).map(|via| json!({ "via": via }))
     }

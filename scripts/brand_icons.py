@@ -28,8 +28,10 @@ TRAILS = [
 
 def quad(p0, p1, p2, n=64):
     return [
-        ((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
-         (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])
+        (
+            (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
+            (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1],
+        )
         for t in (i / n for i in range(n + 1))
     ]
 
@@ -104,7 +106,9 @@ def main() -> None:
     # Small sizes drawn on their own, not shrunk from 1024, so they stay crisp.
     frames = {n: draw(n) for n in ico_sizes}
     app = ROOT / "clients" / "windows-app"
-    frames[256].save(app / "icons" / "icon.ico", sizes=[(n, n) for n in ico_sizes], append_images=[frames[n] for n in ico_sizes[:-1]])
+    frames[256].save(
+        app / "icons" / "icon.ico", sizes=[(n, n) for n in ico_sizes], append_images=[frames[n] for n in ico_sizes[:-1]]
+    )
     draw(512).save(app / "icons" / "icon.png")
     draw(256).save(app / "ui" / "icon.png")
     linux = ROOT / "clients" / "linux" / "packaging" / "freefall.svg"  # file name kept: the AppImage refers to it

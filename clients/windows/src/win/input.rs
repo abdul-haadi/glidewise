@@ -296,8 +296,9 @@ impl Input for WinInput {
         let deadline = std::time::Instant::now() + Duration::from_secs(4);
         loop {
             let found = probe::windows().into_iter().find_map(|(_, w)| {
-                (w.on_screen && probe::image_path(w.owner.pid).is_some_and(|p| crate::open::image_matches(&parsing, &p)))
-                    .then_some(w.owner)
+                (w.on_screen
+                    && probe::image_path(w.owner.pid).is_some_and(|p| crate::open::image_matches(&parsing, &p)))
+                .then_some(w.owner)
             });
             if found.is_some() || std::time::Instant::now() >= deadline {
                 return found;

@@ -18,9 +18,22 @@ use crate::open::{self, KnownFolder, Target};
 
 fn shell_open(what: &str) -> Result<(), String> {
     // SAFETY: valid wide strings for the call; no window owner.
-    let r = unsafe { ShellExecuteW(Some(HWND::default()), w!("open"), &HSTRING::from(what), None, None, SW_SHOWNORMAL) };
+    let r = unsafe {
+        ShellExecuteW(
+            Some(HWND::default()),
+            w!("open"),
+            &HSTRING::from(what),
+            None,
+            None,
+            SW_SHOWNORMAL,
+        )
+    };
     // ShellExecute returns a value above 32 on success.
-    if r.0 as isize > 32 { Ok(()) } else { Err(format!("open: Windows could not open it (code {})", r.0 as isize)) }
+    if r.0 as isize > 32 {
+        Ok(())
+    } else {
+        Err(format!("open: Windows could not open it (code {})", r.0 as isize))
+    }
 }
 
 fn known_folder_path(k: KnownFolder) -> Option<String> {
@@ -48,9 +61,11 @@ pub fn start_menu_apps() -> Result<Vec<(String, String)>, String> {
     // SAFETY: COM is initialized on the session thread (win::init); the
     // strings are freed with CoTaskMemFree.
     unsafe {
-        let folder: IShellItem =
-            SHGetKnownFolderItem(&FOLDERID_AppsFolder, KF_FLAG_DEFAULT, None).map_err(|e| format!("open: apps folder: {e}"))?;
-        let items: IEnumShellItems = folder.BindToHandler(None, &BHID_EnumItems).map_err(|e| format!("open: apps list: {e}"))?;
+        let folder: IShellItem = SHGetKnownFolderItem(&FOLDERID_AppsFolder, KF_FLAG_DEFAULT, None)
+            .map_err(|e| format!("open: apps folder: {e}"))?;
+        let items: IEnumShellItems = folder
+            .BindToHandler(None, &BHID_EnumItems)
+            .map_err(|e| format!("open: apps list: {e}"))?;
         let mut out = Vec::new();
         loop {
             let mut got = [None];

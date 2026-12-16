@@ -212,7 +212,10 @@ impl ProcessProbe for WinProbe {
             return None;
         }
         let (pid, _) = owner_of(h);
-        Some(TargetBinding { pid, start_time: start_time(pid)? })
+        Some(TargetBinding {
+            pid,
+            start_time: start_time(pid)?,
+        })
     }
 }
 

@@ -411,7 +411,9 @@ impl Capture for WinCapture {
         let display = self
             .monitors
             .iter()
-            .position(|m| cx >= m.rect[0] as f64 && cy >= m.rect[1] as f64 && cx < m.rect[2] as f64 && cy < m.rect[3] as f64)
+            .position(|m| {
+                cx >= m.rect[0] as f64 && cy >= m.rect[1] as f64 && cx < m.rect[2] as f64 && cy < m.rect[3] as f64
+            })
             .ok_or("copy: the region is on no display")? as u32
             + 1;
         let (img, mrect) = self.monitor_stream(display)?;

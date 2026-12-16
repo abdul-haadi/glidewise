@@ -199,7 +199,7 @@ mod tests {
         assert!(brain_allows("https://gw.example.com/v1"));
         assert!(brain_allows("http://localhost:8080"));
         assert!(!brain_allows("http://10.0.0.2/v1"));
-        assert!(!brain_allows("https://user:pw@gw.example.com"));
+        assert!(!brain_allows("https://user:pw@example.com"));
         assert!(!brain_allows("ftp://x"));
     }
 }

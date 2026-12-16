@@ -82,8 +82,15 @@ def running_apps() -> list[tuple[str, str]]:
         return True
 
     user32.EnumWindows(enum_proc(visit), 0)
-    skip = {"explorer.exe", "applicationframehost.exe", "shellexperiencehost.exe", "searchhost.exe",
-            "startmenuexperiencehost.exe", "textinputhost.exe", "systemsettings.exe"}
+    skip = {
+        "explorer.exe",
+        "applicationframehost.exe",
+        "shellexperiencehost.exe",
+        "searchhost.exe",
+        "startmenuexperiencehost.exe",
+        "textinputhost.exe",
+        "systemsettings.exe",
+    }
     out: list[tuple[str, str]] = []
     seen: set[str] = set()
     me = __import__("os").getpid()
@@ -148,7 +155,13 @@ def current_user_sid() -> str | None:
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel32.GetCurrentProcess.restype = wintypes.HANDLE
     advapi32.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)]
-    advapi32.GetTokenInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD)]
+    advapi32.GetTokenInformation.argtypes = [
+        wintypes.HANDLE,
+        ctypes.c_int,
+        ctypes.c_void_p,
+        wintypes.DWORD,
+        ctypes.POINTER(wintypes.DWORD),
+    ]
     advapi32.ConvertSidToStringSidW.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.LPWSTR)]
     token = wintypes.HANDLE()
     if not advapi32.OpenProcessToken(kernel32.GetCurrentProcess(), 0x0008, ctypes.byref(token)):  # TOKEN_QUERY
@@ -179,15 +192,25 @@ def trusted_path(path: str) -> bool:
     trusted = _TRUSTED_SIDS | {me}
     advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
     advapi32.GetNamedSecurityInfoW.argtypes = [
-        wintypes.LPCWSTR, ctypes.c_int, wintypes.DWORD,
-        ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_void_p),
-        ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_void_p),
+        wintypes.LPCWSTR,
+        ctypes.c_int,
+        wintypes.DWORD,
+        ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(ctypes.c_void_p),
+        ctypes.POINTER(ctypes.c_void_p),
     ]
     advapi32.ConvertSidToStringSidW.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.LPWSTR)]
     advapi32.GetAce.argtypes = [ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p)]
     owner, dacl, sd = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p()
     # SE_FILE_OBJECT = 1; OWNER | DACL security information = 0x1 | 0x4
-    if advapi32.GetNamedSecurityInfoW(path, 1, 0x5, ctypes.byref(owner), None, ctypes.byref(dacl), None, ctypes.byref(sd)) != 0:
+    if (
+        advapi32.GetNamedSecurityInfoW(
+            path, 1, 0x5, ctypes.byref(owner), None, ctypes.byref(dacl), None, ctypes.byref(sd)
+        )
+        != 0
+    ):
         return False
     try:
         if _sid_str(advapi32, owner) not in trusted:

@@ -151,12 +151,16 @@ def _candidate_dirs(home: Path) -> list[str]:
         # npm's global folder, scoop, and the user's own programs.
         appdata = os.environ.get("APPDATA")
         local = os.environ.get("LOCALAPPDATA")
-        dirs = [d for d in [
-            appdata and str(Path(appdata) / "npm"),
-            str(home / "scoop" / "shims"),
-            local and str(Path(local) / "Programs" / "codex"),
-            str(home / ".cargo" / "bin"),
-        ] if d]
+        dirs = [
+            d
+            for d in [
+                appdata and str(Path(appdata) / "npm"),
+                str(home / "scoop" / "shims"),
+                local and str(Path(local) / "Programs" / "codex"),
+                str(home / ".cargo" / "bin"),
+            ]
+            if d
+        ]
     return dirs
 
 

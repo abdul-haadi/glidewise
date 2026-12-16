@@ -107,8 +107,23 @@ pub enum Line {
 
 /// Every draw verb (x-draw lines, plus `point` and `highlight`).
 pub const DRAW_VERBS: [&str; 17] = [
-    "point", "box", "highlight", "circle", "ellipse", "line", "arrow", "stroke", "step", "label", "card", "text",
-    "pen", "marker", "erase", "clear", "answer",
+    "point",
+    "box",
+    "highlight",
+    "circle",
+    "ellipse",
+    "line",
+    "arrow",
+    "stroke",
+    "step",
+    "label",
+    "card",
+    "text",
+    "pen",
+    "marker",
+    "erase",
+    "clear",
+    "answer",
 ];
 
 /// The area a draw line covers, `[x, y, w, h]` in frame pixels, from its
@@ -130,13 +145,23 @@ pub fn draw_bounds(line: &str) -> Option<[f64; 4]> {
             _ => {}
         }
     }
-    if bare.split_whitespace().any(|t| t.starts_with('#') && t[1..].parse::<u32>().is_ok()) {
+    if bare
+        .split_whitespace()
+        .any(|t| t.starts_with('#') && t[1..].parse::<u32>().is_ok())
+    {
         return None;
     }
-    let n: Vec<f64> = tokens(&bare).filter_map(|t| t.parse::<f64>().ok()).filter(|v| v.is_finite()).collect();
+    let n: Vec<f64> = tokens(&bare)
+        .filter_map(|t| t.parse::<f64>().ok())
+        .filter(|v| v.is_finite())
+        .collect();
     let bbox = |pts: &[(f64, f64)]| {
-        let (x0, y0) = pts.iter().fold((f64::MAX, f64::MAX), |a, p| (a.0.min(p.0), a.1.min(p.1)));
-        let (x1, y1) = pts.iter().fold((f64::MIN, f64::MIN), |a, p| (a.0.max(p.0), a.1.max(p.1)));
+        let (x0, y0) = pts
+            .iter()
+            .fold((f64::MAX, f64::MAX), |a, p| (a.0.min(p.0), a.1.min(p.1)));
+        let (x1, y1) = pts
+            .iter()
+            .fold((f64::MIN, f64::MIN), |a, p| (a.0.max(p.0), a.1.max(p.1)));
         [x0, y0, x1 - x0, y1 - y0]
     };
     match verb.as_str() {
@@ -394,7 +419,12 @@ pub fn parse(line: &str) -> Result<Line, String> {
             _ => return Err("wait out of range".into()),
         },
         "copy" => {
-            let (x, y, w, h) = (int(toks.next())?, int(toks.next())?, int(toks.next())?, int(toks.next())?);
+            let (x, y, w, h) = (
+                int(toks.next())?,
+                int(toks.next())?,
+                int(toks.next())?,
+                int(toks.next())?,
+            );
             if w < 8 || h < 8 {
                 return Err("copy needs W and H of at least 8".into());
             }
@@ -597,12 +627,22 @@ mod draw_tests {
     fn draw_lines_parse_and_their_bounds_skip_text_and_options() {
         assert_eq!(parse("point 5 5").unwrap(), Line::Draw { verb: "point".into() });
         assert!(!parse("box 1 2 3 4").unwrap().posts_input());
-        assert_eq!(draw_bounds(r#"box 10 20 30 40 "9 9 9 9" color=red keep"#), Some([10.0, 20.0, 30.0, 40.0]));
+        assert_eq!(
+            draw_bounds(r#"box 10 20 30 40 "9 9 9 9" color=red keep"#),
+            Some([10.0, 20.0, 30.0, 40.0])
+        );
         assert_eq!(draw_bounds("circle 50 50 10"), Some([40.0, 40.0, 20.0, 20.0]));
-        assert_eq!(draw_bounds("arrow 30 40 10 20 straight"), Some([10.0, 20.0, 20.0, 20.0]));
+        assert_eq!(
+            draw_bounds("arrow 30 40 10 20 straight"),
+            Some([10.0, 20.0, 20.0, 20.0])
+        );
         assert_eq!(draw_bounds("pen 10 10 5 0 0 5"), Some([10.0, 10.0, 5.0, 5.0]));
         assert_eq!(draw_bounds("step 3 100 100"), Some([86.0, 86.0, 28.0, 28.0]));
-        assert_eq!(draw_bounds(r#"label #4 "Save""#), None, "element lines use the element's frame");
+        assert_eq!(
+            draw_bounds(r#"label #4 "Save""#),
+            None,
+            "element lines use the element's frame"
+        );
         assert_eq!(draw_bounds("clear"), None);
         assert_eq!(draw_bounds("box 1 2"), None);
     }

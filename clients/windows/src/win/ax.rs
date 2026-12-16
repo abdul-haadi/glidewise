@@ -183,7 +183,10 @@ pub fn sample_points(rect: [f64; 4]) -> Vec<(i32, i32)> {
     let (ix, iy) = ((w * 0.1).min(8.0), (h * 0.1).min(8.0));
     let xs = [x + ix, x + w / 2.0, x + w - ix];
     let ys = [y + iy, y + h / 2.0, y + h - iy];
-    let mut out: Vec<(i32, i32)> = xs.iter().flat_map(|px| ys.iter().map(move |py| (px.round() as i32, py.round() as i32))).collect();
+    let mut out: Vec<(i32, i32)> = xs
+        .iter()
+        .flat_map(|px| ys.iter().map(move |py| (px.round() as i32, py.round() as i32)))
+        .collect();
     out.dedup();
     out
 }
@@ -202,14 +205,20 @@ impl Accessibility for WinAx {
             let role = uia::role(el.CurrentControlType().ok()?.0).to_string();
             let name = |e: &IUIAutomationElement| {
                 let n = e.CurrentName().map(|b| b.to_string()).unwrap_or_default();
-                if n.trim().is_empty() { e.CurrentHelpText().map(|b| b.to_string()).unwrap_or_default() } else { n }
+                if n.trim().is_empty() {
+                    e.CurrentHelpText().map(|b| b.to_string()).unwrap_or_default()
+                } else {
+                    n
+                }
             };
             let walker = self.uia.ControlViewWalker().ok()?;
             let mut title = name(&el);
             let mut context = None;
             let mut cur = el.clone();
             for _ in 0..12 {
-                let Ok(parent) = walker.GetParentElement(&cur) else { break };
+                let Ok(parent) = walker.GetParentElement(&cur) else {
+                    break;
+                };
                 if title.trim().is_empty() {
                     title = name(&parent);
                 }

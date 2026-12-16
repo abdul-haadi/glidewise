@@ -440,7 +440,10 @@ pub enum BrainEvent {
     TaskUpdated(TaskUpdated),
     /// `computer.safety.started` (started) or `.finished`: the gate's verdict,
     /// with the point a line will act on (the overlay flies there).
-    Safety { started: bool, event: brain::SafetyEvent },
+    Safety {
+        started: bool,
+        event: brain::SafetyEvent,
+    },
     Ink(brain::InkDraw),
     /// The six clocks of one command (History).
     Clock(brain::ClockReport),
@@ -475,8 +478,14 @@ impl BrainEvent {
             ev::ERROR => BrainEvent::Error(data(&env)?),
             ev::AX_QUERY => BrainEvent::AxQuery(data(&env)?),
             ev::TASK_UPDATED => BrainEvent::TaskUpdated(data(&env)?),
-            ev::SAFETY_STARTED => BrainEvent::Safety { started: true, event: data(&env)? },
-            ev::SAFETY_FINISHED => BrainEvent::Safety { started: false, event: data(&env)? },
+            ev::SAFETY_STARTED => BrainEvent::Safety {
+                started: true,
+                event: data(&env)?,
+            },
+            ev::SAFETY_FINISHED => BrainEvent::Safety {
+                started: false,
+                event: data(&env)?,
+            },
             ev::INK_DRAW => BrainEvent::Ink(data(&env)?),
             ev::CLOCK_REPORT => BrainEvent::Clock(data(&env)?),
             ev::LIVE_STATE => BrainEvent::LiveState(data(&env)?),
@@ -538,7 +547,10 @@ mod tests {
         assert!(BrainEvent::parse(r#"{"type":"nope","data":{}}"#).is_err());
         assert_eq!(
             BrainEvent::parse(r#"{"type":"clock.report","data":{"cmd_id":"c"}}"#).unwrap(),
-            BrainEvent::Clock(brain::ClockReport { cmd_id: "c".into(), ..serde_json::from_value(serde_json::json!({"cmd_id": "c"})).unwrap() })
+            BrainEvent::Clock(brain::ClockReport {
+                cmd_id: "c".into(),
+                ..serde_json::from_value(serde_json::json!({"cmd_id": "c"})).unwrap()
+            })
         );
     }
 }

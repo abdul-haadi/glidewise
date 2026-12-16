@@ -818,7 +818,11 @@ fn open_is_planned_in_dry_run_and_never_leaves_the_target() {
     let r = command(&mut brain, &mut c, open("Notepad", "background"));
     assert_eq!(r[0]["error"], json!("off_target_app"));
     let r = command(&mut brain, &mut c, open("fixtureapp.exe", "background"));
-    assert_eq!(r[0]["observed"]["via"], json!("shell"), "the target itself may be opened (brought forward)");
+    assert_eq!(
+        r[0]["observed"]["via"],
+        json!("shell"),
+        "the target itself may be opened (brought forward)"
+    );
     assert_eq!(h.opened.borrow().as_slice(), ["fixtureapp.exe"]);
     assert!(h.posted.borrow().is_empty(), "opening posts no input events");
 }
@@ -833,27 +837,60 @@ fn background_without_a_chosen_app_acts_where_it_clicks_and_what_it_opens() {
     brain.expect("media");
     brain.expect(ev::FRAME_META);
     let line = |id: &str, l: &str| json!({"cmd_id": id, "line": l, "frame_seq": 1, "mode": "background"});
-    let via = |r: &Value| r["observed"]["via"].as_str().or(r["error"].as_str()).unwrap_or_default().to_string();
+    let via = |r: &Value| {
+        r["observed"]["via"]
+            .as_str()
+            .or(r["error"].as_str())
+            .unwrap_or_default()
+            .to_string()
+    };
 
-    let r = command(&mut brain, &mut c, json!([line("k0", "type \"hi\""), line("c0", "click 10 20")]));
-    assert_eq!([via(&r[0]), via(&r[1])], ["no_target_app", "no_target_app"], "nothing reached yet, nothing under the click");
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([line("k0", "type \"hi\""), line("c0", "click 10 20")]),
+    );
+    assert_eq!(
+        [via(&r[0]), via(&r[1])],
+        ["no_target_app", "no_target_app"],
+        "nothing reached yet, nothing under the click"
+    );
     assert!(h.posted.borrow().is_empty());
 
     h.alive.borrow_mut().insert(APP.pid, APP.start_time);
     *h.launched.borrow_mut() = Some(APP);
-    let r = command(&mut brain, &mut c, json!([line("o1", "open \"Notepad\""), line("k1", "type \"hello\"")]));
-    assert_eq!([via(&r[0]), via(&r[1])], ["shell", "pid-events"], "typing goes to the app just opened");
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([line("o1", "open \"Notepad\""), line("k1", "type \"hello\"")]),
+    );
+    assert_eq!(
+        [via(&r[0]), via(&r[1])],
+        ["shell", "pid-events"],
+        "typing goes to the app just opened"
+    );
 
     h.alive.borrow_mut().insert(other.pid, other.start_time);
     *h.under.borrow_mut() = Some(other);
-    let r = command(&mut brain, &mut c, json!([line("c1", "click 10 20"), line("k2", "type \"x\"")]));
-    assert_eq!([via(&r[0]), via(&r[1])], ["pid-events", "pid-events"], "a click picks the app under it");
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([line("c1", "click 10 20"), line("k2", "type \"x\"")]),
+    );
+    assert_eq!(
+        [via(&r[0]), via(&r[1])],
+        ["pid-events", "pid-events"],
+        "a click picks the app under it"
+    );
 
     h.alive.borrow_mut().remove(&other.pid);
     let r = command(&mut brain, &mut c, json!([line("k3", "type \"y\"")]));
     assert_eq!(via(&r[0]), "no_target_app", "never an app that has exited");
 
-    let me = TargetBinding { pid: std::process::id(), start_time: 3 };
+    let me = TargetBinding {
+        pid: std::process::id(),
+        start_time: 3,
+    };
     h.alive.borrow_mut().insert(me.pid, me.start_time);
     *h.under.borrow_mut() = Some(me);
     let r = command(&mut brain, &mut c, json!([line("c2", "click 10 20")]));
@@ -864,11 +901,23 @@ fn background_without_a_chosen_app_acts_where_it_clicks_and_what_it_opens() {
     let r = command(
         &mut brain,
         &mut c,
-        json!([line("c3", "click 10 20"), line("o2", "open \"https://example.com\""), line("k4", "type \"z\"")]),
+        json!([
+            line("c3", "click 10 20"),
+            line("o2", "open \"https://example.com\""),
+            line("k4", "type \"z\"")
+        ]),
     );
-    assert_eq!([via(&r[0]), via(&r[1]), via(&r[2])], ["pid-events", "shell", "no_target_app"], "after a link, keys never go to the app used before");
+    assert_eq!(
+        [via(&r[0]), via(&r[1]), via(&r[2])],
+        ["pid-events", "shell", "no_target_app"],
+        "after a link, keys never go to the app used before"
+    );
 
-    let r = command(&mut brain, &mut c, json!([{"cmd_id": "e1", "line": "press #1", "frame_seq": 1, "mode": "background", "element": {"table": "t1", "n": 1}}]));
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([{"cmd_id": "e1", "line": "press #1", "frame_seq": 1, "mode": "background", "element": {"table": "t1", "n": 1}}]),
+    );
     assert_eq!(via(&r[0]), "no_target_app", "element lines still need a chosen app");
 }
 
@@ -963,7 +1012,10 @@ fn the_app_asks_the_user_and_a_stop_declines_what_waits() {
     assert!(brain.idle(), "no reply before the user answers");
     assert_eq!(c.confirms.len(), 1);
     c.reply_confirm("k1", true).unwrap();
-    assert_eq!(brain.expect("confirm.reply"), json!({"confirm_id": "k1", "approved": true}));
+    assert_eq!(
+        brain.expect("confirm.reply"),
+        json!({"confirm_id": "k1", "approved": true})
+    );
     assert!(c.confirms.is_empty());
     c.reply_confirm("k1", true).unwrap();
     assert!(brain.idle(), "an answered id is ignored");
@@ -973,7 +1025,10 @@ fn the_app_asks_the_user_and_a_stop_declines_what_waits() {
     c.pump(T).unwrap();
     c.user_stop().unwrap();
     assert!(c.stopped());
-    assert_eq!(brain.expect("confirm.reply"), json!({"confirm_id": "k2", "approved": false}));
+    assert_eq!(
+        brain.expect("confirm.reply"),
+        json!({"confirm_id": "k2", "approved": false})
+    );
     assert_eq!(brain.expect("computer.input.nack")["scope"], json!("escape"));
     // While stopped, a new request is denied without asking.
     ask(&mut brain, "k3");
@@ -998,7 +1053,10 @@ fn push_to_talk_streams_pcm_then_ends_with_the_pointer() {
     assert_eq!(brain.expect("media")["seq"], json!(2));
     assert!(c.send_audio(&[1]).is_err(), "half a sample is refused");
     c.end_audio(Some((10.4, 20.6))).unwrap();
-    assert_eq!(brain.expect("input.audio.end")["pointer"], json!({"x": 10.0, "y": 21.0}));
+    assert_eq!(
+        brain.expect("input.audio.end")["pointer"],
+        json!({"x": 10.0, "y": 21.0})
+    );
     assert!(!c.stopped(), "speaking is a new request: input resumes");
 }
 
@@ -1010,11 +1068,15 @@ fn draw_lines_go_to_the_overlay_and_targets_are_previewed() {
     c.cfg.draw = true;
     c.capture_once().unwrap();
     while brain.next().0 != "media.frame.meta" {}
-    let r = command(&mut brain, &mut c, json!([
-        {"cmd_id": "d1", "line": "box 10 20 30 40 \"Save\" @save keep", "frame_seq": 1},
-        {"cmd_id": "d2", "line": "point 5 5", "frame_seq": 1},
-        {"cmd_id": "d3", "line": "click 5 5", "frame_seq": 1}
-    ]));
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([
+            {"cmd_id": "d1", "line": "box 10 20 30 40 \"Save\" @save keep", "frame_seq": 1},
+            {"cmd_id": "d2", "line": "point 5 5", "frame_seq": 1},
+            {"cmd_id": "d3", "line": "click 5 5", "frame_seq": 1}
+        ]),
+    );
     assert_eq!(r[0]["observed"]["via"], json!("overlay"));
     assert_eq!(r[1]["observed"]["via"], json!("overlay"));
     assert_eq!(r[2]["ok"], json!(false), "guide still refuses acting lines");
@@ -1022,16 +1084,26 @@ fn draw_lines_go_to_the_overlay_and_targets_are_previewed() {
     assert_eq!(c.draws[0].line, "box 10 20 30 40 \"Save\" @save keep");
     assert!(c.draws[0].element.is_none());
 
-    brain.say("computer.safety.started", json!({"cmd_id": "c9", "target": {"x": 10, "y": 20}, "frame_seq": 1}));
+    brain.say(
+        "computer.safety.started",
+        json!({"cmd_id": "c9", "target": {"x": 10, "y": 20}, "frame_seq": 1}),
+    );
     c.pump(T).unwrap();
-    let m = freefall_client_core::plan::Mapping { region: c.draws[0].region, frame: c.draws[0].frame };
+    let m = freefall_client_core::plan::Mapping {
+        region: c.draws[0].region,
+        frame: c.draws[0].frame,
+    };
     let g = rect_to_global(&m, [10.0, 20.0, 0.0, 0.0]);
-    assert_eq!((c.previews[0].x, c.previews[0].y, c.previews[0].withdrawn), (g[0], g[1], false));
+    assert_eq!(
+        (c.previews[0].x, c.previews[0].y, c.previews[0].withdrawn),
+        (g[0], g[1], false)
+    );
     brain.say("computer.safety.finished", json!({"cmd_id": "c9", "withdrawn": true}));
     c.pump(T).unwrap();
     assert!(c.previews[1].withdrawn);
 
-    c.draw_event(brain::DrawKind::Cleared, vec![], brain::DrawBy::User).unwrap();
+    c.draw_event(brain::DrawKind::Cleared, vec![], brain::DrawBy::User)
+        .unwrap();
     assert_eq!(brain.expect("draw.event"), json!({"kind": "cleared", "by": "user"}));
 }
 
@@ -1040,7 +1112,11 @@ fn without_an_overlay_draw_lines_are_acknowledged_and_nothing_is_queued() {
     let (mut c, mut brain, _) = session(Mode::Background, false);
     c.capture_once().unwrap();
     while brain.next().0 != "media.frame.meta" {}
-    let r = command(&mut brain, &mut c, json!([{"cmd_id": "d1", "line": "circle 10 10 5", "frame_seq": 1}]));
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([{"cmd_id": "d1", "line": "circle 10 10 5", "frame_seq": 1}]),
+    );
     assert_eq!(r[0]["observed"]["via"], json!("noop"));
     assert!(c.draws.is_empty());
 }
@@ -1052,11 +1128,15 @@ fn copy_and_open_go_through_the_backends_and_private_mode_keeps_them_in_the_app(
     c.cfg.drive_consent = true;
     c.capture_once().unwrap();
     while brain.next().0 != "media.frame.meta" {}
-    let r = command(&mut brain, &mut c, json!([
-        {"cmd_id": "c1", "line": "copy 10 20 100 50", "frame_seq": 1},
-        {"cmd_id": "c2", "line": "open \"Notepad\""},
-        {"cmd_id": "c3", "line": "copy 10 20 4 50", "frame_seq": 1}
-    ]));
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([
+            {"cmd_id": "c1", "line": "copy 10 20 100 50", "frame_seq": 1},
+            {"cmd_id": "c2", "line": "open \"Notepad\""},
+            {"cmd_id": "c3", "line": "copy 10 20 4 50", "frame_seq": 1}
+        ]),
+    );
     assert_eq!(r[0]["observed"]["via"], json!("clipboard"), "{r:?}");
     assert_eq!(r[1]["observed"]["via"], json!("shell"));
     assert_eq!(r[2]["ok"], json!(false), "too small to be a picture");
@@ -1069,13 +1149,20 @@ fn copy_and_open_go_through_the_backends_and_private_mode_keeps_them_in_the_app(
     while brain.next().0 != "ax.elements" {}
     // The Private frame shows the whole display; only the app's window
     // (100,100 800x500) is kept. A copy inside it works, outside is refused.
-    let r = command(&mut brain, &mut c, json!([
-        {"cmd_id": "c1", "line": "copy 150 150 50 50", "frame_seq": 1},
-        {"cmd_id": "c2", "line": "copy 10 10 50 50", "frame_seq": 1},
-        {"cmd_id": "c3", "line": "copy 1200 700 200 200", "frame_seq": 1}
-    ]));
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([
+            {"cmd_id": "c1", "line": "copy 150 150 50 50", "frame_seq": 1},
+            {"cmd_id": "c2", "line": "copy 10 10 50 50", "frame_seq": 1},
+            {"cmd_id": "c3", "line": "copy 1200 700 200 200", "frame_seq": 1}
+        ]),
+    );
     assert_eq!(r[0]["ok"], json!(true), "{r:?}");
-    assert!(r[1]["error"].as_str().unwrap().starts_with("off_target_window"), "{r:?}");
+    assert!(
+        r[1]["error"].as_str().unwrap().starts_with("off_target_window"),
+        "{r:?}"
+    );
     assert_eq!(r[2]["error"], json!("bad_command: copy region ends outside screenshot"));
     assert_eq!(h.copied.borrow().len(), 1);
     let g = h.copied.borrow()[0];
@@ -1099,11 +1186,23 @@ fn live_memory_and_replay_messages_and_the_agent_voice() {
     c.set_memory(&"x".repeat(2500)).unwrap();
     assert_eq!(brain.expect("memory.set")["text"].as_str().unwrap().len(), 2000);
     c.send_replay("open mail").unwrap();
-    assert_eq!(brain.expect("input.text.append"), json!({"text": "open mail", "replay": true}));
+    assert_eq!(
+        brain.expect("input.text.append"),
+        json!({"text": "open mail", "replay": true})
+    );
     c.live_start(Some("gemini-live:x"), false).unwrap();
-    assert_eq!(brain.expect("live.start"), json!({"provider": "gemini-live:x", "speak": false}));
-    brain.0.send_binary(media::encode(media::MediaKind::VoiceOut, 1.0, 1, &[1, 0, 2, 0])).unwrap();
-    brain.0.send_binary(media::encode(media::MediaKind::VoiceOut, 1.0, 2, &[1])).unwrap(); // half a sample: dropped
+    assert_eq!(
+        brain.expect("live.start"),
+        json!({"provider": "gemini-live:x", "speak": false})
+    );
+    brain
+        .0
+        .send_binary(media::encode(media::MediaKind::VoiceOut, 1.0, 1, &[1, 0, 2, 0]))
+        .unwrap();
+    brain
+        .0
+        .send_binary(media::encode(media::MediaKind::VoiceOut, 1.0, 2, &[1]))
+        .unwrap(); // half a sample: dropped
     c.pump(T).unwrap();
     c.pump(T).unwrap();
     assert_eq!(c.voice, vec![vec![1, 0, 2, 0]]);

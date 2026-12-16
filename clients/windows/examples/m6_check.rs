@@ -9,10 +9,32 @@ fn main() {
     let apps = win::launch::start_menu_apps().unwrap();
     println!("start menu apps: {}", apps.len());
     for name in [
-        "notepad", "calculator", "paint", "edge", "chrome", "excel", "settings", "no-such-app",
+        "notepad",
+        "calculator",
+        "paint",
+        "edge",
+        "chrome",
+        "excel",
+        "settings",
+        "no-such-app",
         // Speech to text's versions of app names, and words that must open nothing.
-        "cloud", "clawed", "crew", "note pad", "crome", "any other", "chrome profile ab", "the", "open", "new chat",
-        "spotify", "spot a fly", "teams", "files", "photos", "mail", "music",
+        "cloud",
+        "clawed",
+        "crew",
+        "note pad",
+        "crome",
+        "any other",
+        "chrome profile ab",
+        "the",
+        "open",
+        "new chat",
+        "spotify",
+        "spot a fly",
+        "teams",
+        "files",
+        "photos",
+        "mail",
+        "music",
     ] {
         let hit = open::match_app(name, &apps).map(|(d, _)| d.as_str()).unwrap_or("-");
         println!("  open \"{name}\" -> {hit}");
@@ -27,11 +49,20 @@ fn main() {
         .filter_map(|w| open::match_app(w, &apps).map(|(d, _)| format!("{w}->{d}")))
         .collect();
     println!("everyday words that open an app: {hits:?}");
-    for name in ["Downloads", "https://example.com", "file:///C:/x", r"C:\Windows\notepad.exe"] {
+    for name in [
+        "Downloads",
+        "https://example.com",
+        "file:///C:/x",
+        r"C:\Windows\notepad.exe",
+    ] {
         println!("  classify {name:?} -> {:?}", open::classify(name));
     }
     let front = win::probe::WinProbe.frontmost();
-    println!("frontmost: {:?} {:?}", front, front.and_then(|t| win::probe::image_path(t.pid)));
+    println!(
+        "frontmost: {:?} {:?}",
+        front,
+        front.and_then(|t| win::probe::image_path(t.pid))
+    );
     let mut ax = win::ax::WinAx::new(false).unwrap();
     println!("focus (any app): {:?}", ax.focus(None));
 }
