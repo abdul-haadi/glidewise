@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freefall</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="popover.css">
+</head>
+<body class="flyout">
+<header class="bar">
+  <img src="icon.png" alt="" width="20" height="20">
+  <div class="grow">
+    <div class="title">Freefall</div>
+    <div class="muted small" id="status-line" role="status">Checking…</div>
+  </div>
+  <span class="dot" id="dot" aria-hidden="true"></span>
+  <button type="button" class="icon" id="history" title="History" aria-label="History">🕘</button>
+  <button type="button" class="icon" id="gear" title="Settings" aria-label="Settings">⚙</button>
+</header>
+
+<section class="consent card" id="consent" hidden aria-labelledby="consent-h">
+  <h2 id="consent-h">What Freefall sends</h2>
+  <p id="consent-text"></p>
+  <p class="muted small">Esc twice stops everything. Touching the mouse or keyboard takes over in Drive mode.</p>
+  <div class="actions">
+    <button type="button" class="quiet" id="consent-settings">Change model</button>
+    <button type="button" class="primary" id="consent-accept">Accept</button>
+  </div>
+</section>
+
+<div class="controls">
+  <div class="segmented" role="radiogroup" aria-label="Mode" id="modes">
+    <button type="button" role="radio" data-mode="dry-run" title="Shows what it would do; clicks nothing">Dry run</button>
+    <button type="button" role="radio" data-mode="background" title="Works inside the app while your pointer stays put">Background</button>
+    <button type="button" role="radio" data-mode="guide" title="Explains and points; never acts">Guide</button>
+    <button type="button" role="radio" data-mode="drive" title="Moves the real pointer and keyboard (turn it on in Settings)">Drive</button>
+  </div>
+  <label class="scope">
+    <span class="muted small">Sees</span>
+    <select id="scope" aria-label="What Freefall sees"></select>
+  </label>
+  <label class="live-row">
+    <input type="checkbox" id="live" role="switch">
+    <span class="grow"><strong>Live</strong> <span class="muted small" id="live-name"></span><br><span class="muted small">Always listening: talk while it watches and acts. Your voice and screen go to the Live model while on.</span></span>
+  </label>
+  <p class="muted small" id="short"></p>
+</div>
+<section class="card transcript" id="transcript" hidden aria-live="polite" aria-label="Live transcript"></section>
+
+<form id="ask" class="ask">
+  <label for="text" class="sr">What should Freefall do?</label>
+  <textarea id="text" rows="2" placeholder="What should Freefall do?" autocomplete="off" spellcheck="true"></textarea>
+  <button type="submit" class="primary" id="send">Send</button>
+</form>
+
+<section class="confirm card" id="confirm" hidden aria-live="assertive">
+  <div><strong>Freefall wants to</strong> <span id="confirm-summary"></span></div>
+  <div class="bar-track"><div class="bar-fill" id="confirm-bar"></div></div>
+  <div class="actions">
+    <button type="button" id="confirm-no">Cancel</button>
+    <button type="button" class="primary" id="confirm-yes">Allow</button>
+  </div>
+</section>
+
+<section class="now card" id="now" hidden aria-label="Now">
+  <div class="row-tight">
+    <div class="grow"><div id="task-title" class="task-title"></div><div class="muted small" id="task-state"></div></div>
+    <button type="button" id="stop" class="danger">Stop</button>
+  </div>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+<section class="answer card" id="answer" hidden aria-label="Answer">
+  <p id="answer-text"></p>
+  <div class="actions">
+    <span class="muted small grow" id="answer-note"></span>
+    <button type="button" id="copy">Copy</button>
+    <button type="button" id="insert" title="Types it into the app you were in">Insert</button>
+  </div>
+</section>
+
+<section class="recent" id="recent-box" hidden aria-labelledby="recent-h">
+  <h2 id="recent-h">Recent</h2>
+  <ul id="recent"></ul>
+</section>
+
+<p class="error" id="error" role="alert" hidden></p>
+<footer class="muted small" id="footer"></footer>
+<script src="popover.js"></script>
+</body>
+</html>

@@ -173,7 +173,77 @@ fn map_rects(e: &mut UiaElement, region: [f64; 4], frame: [u32; 2]) {
     }
 }
 
+/// Points across `rect` where a password field would show: the center, the
+/// four corners pulled in a little, and the middles of the edges.
+pub fn sample_points(rect: [f64; 4]) -> Vec<(i32, i32)> {
+    let [x, y, w, h] = rect;
+    if !(w.is_finite() && h.is_finite() && x.is_finite() && y.is_finite()) || w < 0.0 || h < 0.0 {
+        return Vec::new();
+    }
+    let (ix, iy) = ((w * 0.1).min(8.0), (h * 0.1).min(8.0));
+    let xs = [x + ix, x + w / 2.0, x + w - ix];
+    let ys = [y + iy, y + h / 2.0, y + h - iy];
+    let mut out: Vec<(i32, i32)> = xs.iter().flat_map(|px| ys.iter().map(move |py| (px.round() as i32, py.round() as i32))).collect();
+    out.dedup();
+    out
+}
+
 impl Accessibility for WinAx {
+    fn focus(&mut self, target: Option<TargetBinding>) -> Option<freefall_client_core::protocol::AxFocus> {
+        // SAFETY: a live UIA client; only names, roles and the process are read, never a value.
+        unsafe {
+            let el = self.uia.GetFocusedElement().ok()?;
+            if let Some(t) = target {
+                let pid = el.CurrentProcessId().ok()? as u32;
+                if pid != t.pid || probe::start_time(pid) != Some(t.start_time) {
+                    return None; // another app has the keyboard: nothing of it is sent
+                }
+            }
+            let role = uia::role(el.CurrentControlType().ok()?.0).to_string();
+            let name = |e: &IUIAutomationElement| {
+                let n = e.CurrentName().map(|b| b.to_string()).unwrap_or_default();
+                if n.trim().is_empty() { e.CurrentHelpText().map(|b| b.to_string()).unwrap_or_default() } else { n }
+            };
+            let walker = self.uia.ControlViewWalker().ok()?;
+            let mut title = name(&el);
+            let mut context = None;
+            let mut cur = el.clone();
+            for _ in 0..12 {
+                let Ok(parent) = walker.GetParentElement(&cur) else { break };
+                if title.trim().is_empty() {
+                    title = name(&parent);
+                }
+                if context.is_none() && parent.CurrentControlType().is_ok_and(|c| c.0 == uia::control::WINDOW) {
+                    let n = name(&parent);
+                    if !n.trim().is_empty() {
+                        context = Some(n);
+                    }
+                }
+                cur = parent;
+            }
+            let clip = |s: String| s.chars().take(200).collect::<String>();
+            Some(freefall_client_core::protocol::AxFocus {
+                role,
+                title: clip(title),
+                context: context.map(clip),
+                after_cmd: None,
+            })
+        }
+    }
+
+    fn secure_in(&mut self, rect: [f64; 4]) -> bool {
+        use windows::Win32::Foundation::POINT;
+        sample_points(rect).into_iter().any(|(x, y)| {
+            // SAFETY: a live UIA client; only IsPassword is read.
+            unsafe {
+                self.uia
+                    .ElementFromPoint(POINT { x, y })
+                    .and_then(|e| e.CurrentIsPassword())
+                    .is_ok_and(|b| b.as_bool())
+            }
+        })
+    }
+
     fn tree(&mut self, target: TargetBinding, region: [f64; 4], frame: [u32; 2]) -> Result<Vec<AxNode>, String> {
         self.store.clear();
         self.last.clear();

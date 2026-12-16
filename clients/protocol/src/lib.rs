@@ -36,8 +36,7 @@ pub mod ev {
     pub const MEMORY_SET: &str = "memory.set";
     pub const ROUTINES_SET: &str = "routines.set";
     pub const ANSWER_INSERT: &str = "answer.insert";
-    /// TODO(draw): drawing feedback (docs/draw.md); sent only by clients with
-    /// the `draw` capability, which this client does not have yet.
+    /// Drawing feedback (x-draw); sent only by clients with the `draw` capability.
     pub const DRAW_EVENT: &str = "draw.event";
     // brain -> client
     pub const SESSION_CREATED: &str = "session.created";
@@ -98,6 +97,8 @@ pub const BRAIN_TO_CLIENT: [&str; 15] = [
 
 /// Capabilities this skeleton implements. `live` and `voice.out` come later.
 pub const CAPABILITIES: [&str; 2] = ["ax.query", "ax.elements"];
+/// The drawing capability (x-draw in the spec): every draw line, not only point and the v1 shapes.
+pub const CAP_DRAW: &str = "draw";
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[serde(rename_all = "kebab-case")]
@@ -266,6 +267,22 @@ pub struct ClientState {
     pub pointer: Point,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub drive_consent: Option<bool>,
+    /// The focused element (of the target app, or of the frontmost app without
+    /// one): what Space or Return would press. Never a value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ax_focus: Option<AxFocus>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
+pub struct AxFocus {
+    pub role: String,
+    pub title: String,
+    /// The title and text of the dialog around it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<String>,
+    /// cmd_id of the last command run when the focus was read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub after_cmd: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
@@ -402,6 +419,12 @@ pub struct TaskUpdated {
     pub task_id: Value,
     pub state: String,
     pub title: String,
+    /// What happened, in plain words (a string or a list).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<Value>,
+    /// "user" (typed, spoken, re-activated) or "model": memory keeps user tasks only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<String>,
 }
 
 /// A decoded brain event. Events this skeleton does not act on stay `Other`.
@@ -415,6 +438,15 @@ pub enum BrainEvent {
     Error(ErrorEvent),
     AxQuery(AxQuery),
     TaskUpdated(TaskUpdated),
+    /// `computer.safety.started` (started) or `.finished`: the gate's verdict,
+    /// with the point a line will act on (the overlay flies there).
+    Safety { started: bool, event: brain::SafetyEvent },
+    Ink(brain::InkDraw),
+    /// The six clocks of one command (History).
+    Clock(brain::ClockReport),
+    LiveState(brain::LiveState),
+    LiveTranscript(brain::LiveTranscript),
+    LiveActivity(brain::LiveActivity),
     Other(String),
 }
 
@@ -443,6 +475,13 @@ impl BrainEvent {
             ev::ERROR => BrainEvent::Error(data(&env)?),
             ev::AX_QUERY => BrainEvent::AxQuery(data(&env)?),
             ev::TASK_UPDATED => BrainEvent::TaskUpdated(data(&env)?),
+            ev::SAFETY_STARTED => BrainEvent::Safety { started: true, event: data(&env)? },
+            ev::SAFETY_FINISHED => BrainEvent::Safety { started: false, event: data(&env)? },
+            ev::INK_DRAW => BrainEvent::Ink(data(&env)?),
+            ev::CLOCK_REPORT => BrainEvent::Clock(data(&env)?),
+            ev::LIVE_STATE => BrainEvent::LiveState(data(&env)?),
+            ev::LIVE_TRANSCRIPT => BrainEvent::LiveTranscript(data(&env)?),
+            ev::LIVE_ACTIVITY => BrainEvent::LiveActivity(data(&env)?),
             other if BRAIN_TO_CLIENT.contains(&other) => BrainEvent::Other(other.to_string()),
             other => return Err(format!("unknown event {other}")),
         })
@@ -499,7 +538,7 @@ mod tests {
         assert!(BrainEvent::parse(r#"{"type":"nope","data":{}}"#).is_err());
         assert_eq!(
             BrainEvent::parse(r#"{"type":"clock.report","data":{"cmd_id":"c"}}"#).unwrap(),
-            BrainEvent::Other("clock.report".into())
+            BrainEvent::Clock(brain::ClockReport { cmd_id: "c".into(), ..serde_json::from_value(serde_json::json!({"cmd_id": "c"})).unwrap() })
         );
     }
 }

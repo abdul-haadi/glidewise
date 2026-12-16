@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Welcome to Freefall</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="onboarding.css">
+</head>
+<body>
+<header class="ob-top">
+  <img src="icon.png" alt="" width="28" height="28">
+  <strong>Freefall</strong>
+  <ol class="tabs" aria-label="Setup steps">
+    <li data-tab="1"><span>1</span> Agent</li>
+    <li data-tab="2"><span>2</span> Windows checks</li>
+    <li data-tab="3"><span>3</span> Voice</li>
+  </ol>
+  <span class="muted small" id="position"></span>
+</header>
+
+<main class="ob-main">
+  <!-- Agent -->
+  <section data-step="agent" hidden>
+    <h1>Pick the model that does the work</h1>
+    <p class="muted">Freefall sees your screen, plans each step with this model, and acts in your apps. You can change it any time in Settings.</p>
+    <div class="providers" id="providers" role="radiogroup" aria-label="Model provider"></div>
+    <div class="card key-box" id="key-box" hidden>
+      <label class="field">
+        <span id="key-label">API key</span>
+        <div class="row-tight">
+          <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="Paste key">
+          <button type="button" class="primary" id="key-save">Check and save</button>
+        </div>
+      </label>
+      <p class="small muted" id="key-hint"></p>
+      <p class="small" id="key-result" role="status"></p>
+      <button type="button" class="quiet" id="key-force" hidden>Save without a check</button>
+    </div>
+    <label class="field narrow">
+      <span>Model</span>
+      <input type="text" id="model" spellcheck="false" autocomplete="off">
+    </label>
+  </section>
+
+  <!-- What is sent -->
+  <section data-step="share" hidden>
+    <h1>What Freefall sends, and to whom</h1>
+    <div class="card big"><p id="disclosure"></p></div>
+    <ul class="facts">
+      <li>Only while Freefall runs a task you asked for. Nothing is sent in the background.</li>
+      <li>Your keys stay in Windows Credential Manager and go only to the brain Freefall starts on this PC.</li>
+      <li>Password fields are never read.</li>
+      <li>Press <kbd>Esc</kbd> twice to stop everything at once.</li>
+    </ul>
+    <p class="muted small" id="new-companies"></p>
+    <button type="button" class="primary" id="accept">I understand, continue</button>
+  </section>
+
+  <!-- Windows checks -->
+  <section data-step="permissions" hidden>
+    <h1>Windows checks</h1>
+    <p class="muted">Windows does not ask for screen or accessibility permission for desktop apps, so Freefall checks what can get in its way. The screen check grabs one frame on this PC and sends it nowhere.</p>
+    <div class="card" id="checks"><p class="muted">Checking…</p></div>
+    <p class="muted small">Not now? Continue, and fix it later in Windows Settings.</p>
+    <button type="button" id="recheck">Check again</button>
+  </section>
+
+  <!-- Voice -->
+  <section data-step="voice" hidden>
+    <h1>Voice</h1>
+    <div class="card note">
+      <p><strong>Hold <kbd id="talk-keys">Ctrl+Space</kbd> and speak.</strong> The microphone is open only while you hold it; let go and Freefall does what you said. Or type: click the tray icon, or press <kbd id="open-keys">Ctrl+Shift+Space</kbd> anywhere.</p>
+    </div>
+    <p class="muted">Speech to text needs a speech model. For no key and no network, download an on-device model in Settings &gt; Voice later. Or:</p>
+    <div class="card">
+      <label class="row toggle">
+        <input type="checkbox" id="voice-local">
+        <span class="grow">Voice stays on this PC<br><span class="muted small">Uses a Whisper server on 127.0.0.1:8178 that you run yourself. Off: your voice goes with your request to the companies you agreed to.</span></span>
+      </label>
+      <label class="field">
+        <span>Language you speak</span>
+        <select id="language"></select>
+      </label>
+    </div>
+  </section>
+
+  <!-- Practice -->
+  <section data-step="practice" hidden>
+    <h1>Try it safely</h1>
+    <p class="muted">Optional. A dry run: Freefall looks at your screen and plans, and clicks or types nothing.</p>
+    <div class="practice-buttons">
+      <button type="button" id="try-instant">Try "scroll down"<br><span class="muted small">Instant, no model, no key</span></button>
+      <button type="button" id="try-screen">Plan on my screen<br><span class="muted small">Uses your model</span></button>
+    </div>
+    <div class="card" id="practice-out" hidden>
+      <div class="muted small" id="practice-state"></div>
+      <ol class="steps" id="practice-steps"></ol>
+      <p id="practice-said"></p>
+    </div>
+  </section>
+
+  <p class="error" id="error" role="alert" hidden></p>
+</main>
+
+<footer class="ob-foot">
+  <button type="button" class="quiet" id="back">Back</button>
+  <span class="grow muted small" id="foot-note"></span>
+  <button type="button" class="quiet" id="skip">Skip</button>
+  <button type="button" class="primary" id="next">Continue</button>
+</footer>
+<script src="onboarding.js"></script>
+</body>
+</html>

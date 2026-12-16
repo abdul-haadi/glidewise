@@ -1363,8 +1363,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _running_apps() -> list[tuple[str, str]]:
-    """(bundle file name, name macOS shows) for each running app; empty off
-    macOS or without AppKit."""
+    """(bundle file name, name macOS shows) for each running app; on Windows
+    (exe file name, exe name without .exe) for each app with a visible window,
+    the name the Windows client uses for an app. Empty elsewhere."""
+    if sys.platform == "win32":
+        from ._win32 import running_apps
+
+        return running_apps()
     if sys.platform != "darwin":
         return []
     try:
@@ -1482,9 +1487,11 @@ def serve_notes(cfg: Config) -> list[str]:
     if not _vendor_has_key(cfg, cfg.provider):
         env = KEY_ENV_FOR.get(key_vendor or "", f"a {key_vendor} key")
         if from_app is not None:
+            from .app_words import app_name, keys_place
+
             notes.append(
-                f"model {cfg.provider} needs {env}, which is not saved in Freefall.app: tasks will fail "
-                "until you paste it in Settings > Models or pick another model"
+                f"model {cfg.provider} needs {env}, which is not saved in {app_name()}: tasks will fail "
+                f"until you paste it in {keys_place()} or pick another model"
             )
         else:
             notes.append(

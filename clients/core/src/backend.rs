@@ -31,6 +31,11 @@ pub trait Capture {
     /// Windows: Windows.Graphics.Capture (per window in Private mode).
     /// Linux: X11 per-window capture, or the ScreenCast portal on Wayland.
     fn grab(&mut self, display: u32, plan: &CapturePlan) -> Result<Frame, String>;
+    /// `copy X Y W H`: put that part of the screen (global pixels) on the
+    /// clipboard as a picture. Returns `observed.via`.
+    fn copy_picture(&mut self, _rect: [f64; 4]) -> Result<&'static str, String> {
+        Err("bad_command: this client cannot copy pictures yet".into())
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -48,6 +53,18 @@ pub trait Accessibility {
     /// Act on an element without the pointer (invoke, focus, set value).
     /// Returns the `observed.via` value: ax-press, ax-focus, ax-insert, ax-value.
     fn act(&mut self, target: TargetBinding, element: &AxElement, action: &AxAction) -> Result<&'static str, String>;
+    /// Is a password field anywhere under `rect` (global pixels), in any app?
+    /// Drawings are never put over one. Reads only whether a field is a
+    /// password field, never its value. Default: none known.
+    fn secure_in(&mut self, _rect: [f64; 4]) -> bool {
+        false
+    }
+    /// The focused element of `target` (or of the frontmost app when None):
+    /// role, name and the dialog around it. Never a value; None for nothing
+    /// focused, another app's element when bound, or a password field's text.
+    fn focus(&mut self, _target: Option<TargetBinding>) -> Option<crate::protocol::AxFocus> {
+        None
+    }
 }
 
 pub trait Input {
@@ -80,6 +97,23 @@ pub trait Input {
     /// fire. Backends that hold a button override it.
     fn let_go(&mut self) -> Result<Vec<String>, String> {
         self.release_all()
+    }
+    /// `open "name"`: an app, a plain folder, or an http(s)/mailto link.
+    /// Returns `observed.via`. Posts no input events.
+    fn open(&mut self, _name: &str) -> Result<&'static str, String> {
+        Err("bad_command: this client cannot open apps or folders yet".into())
+    }
+    /// Background mode with no app chosen: the app instance whose window is
+    /// at this global point, the one a click there reaches. None when there
+    /// is none or the backend cannot tell.
+    fn owner_at(&self, _x: f64, _y: f64) -> Option<TargetBinding> {
+        None
+    }
+    /// The app the last successful `open` started or brought up, once a
+    /// window of it shows; None for a link or a folder, or when it does not
+    /// show in time. Asked right after the open, in Background mode only.
+    fn opened_app(&mut self) -> Option<TargetBinding> {
+        None
     }
 }
 

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freefall wants to</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  body { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--card); border: 1px solid var(--warn); box-sizing: border-box; user-select: none; }
+  #summary { font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .track { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .fill { height: 100%; background: var(--warn); transform-origin: left; }
+  .row { display: flex; gap: 8px; justify-content: flex-end; align-items: center; padding: 0; }
+  #hint { margin-right: auto; }
+  body.held .fill { background: var(--line); }
+</style>
+</head>
+<body>
+<div><span class="muted small">Freefall wants to</span><div id="summary" role="alert"></div></div>
+<div class="track"><div class="fill" id="fill"></div></div>
+<div class="row">
+  <span class="muted small" id="hint" aria-live="polite">Point here to take your time</span>
+  <button type="button" id="no">Cancel</button>
+  <button type="button" class="primary" id="yes">Allow</button>
+</div>
+<script src="pill.js"></script>
+</body>
+</html>

@@ -21,6 +21,8 @@ pub struct FakeCapture {
     /// The owner the next frames report (Private mode). None = full screen.
     pub owner: Option<TargetBinding>,
     pub grabs: Rc<RefCell<u32>>,
+    /// Every `copy` region (global pixels).
+    pub copied: Rc<RefCell<Vec<[f64; 4]>>>,
 }
 
 impl FakeCapture {
@@ -36,6 +38,7 @@ impl FakeCapture {
             windows: Vec::new(),
             owner: None,
             grabs: Rc::new(RefCell::new(0)),
+            copied: Rc::new(RefCell::new(Vec::new())),
         }
     }
 }
@@ -73,6 +76,10 @@ impl Capture for FakeCapture {
             owner,
         })
     }
+    fn copy_picture(&mut self, rect: [f64; 4]) -> Result<&'static str, String> {
+        self.copied.borrow_mut().push(rect);
+        Ok("clipboard")
+    }
 }
 
 #[derive(Default)]
@@ -108,6 +115,12 @@ pub struct FakeInput {
     /// Every release, with what it let go of.
     pub released: Rc<RefCell<Vec<Vec<String>>>>,
     pub fail_after: Rc<RefCell<Option<usize>>>,
+    /// Every `open` name.
+    pub opened: Rc<RefCell<Vec<String>>>,
+    /// The app under any point (`owner_at`).
+    pub under: Rc<RefCell<Option<TargetBinding>>>,
+    /// The app an `open` brings up (`opened_app`).
+    pub launched: Rc<RefCell<Option<TargetBinding>>>,
 }
 
 impl Input for FakeInput {
@@ -150,6 +163,16 @@ impl Input for FakeInput {
         let ups = self.held.borrow().let_go_events();
         self.release_with(ups)
     }
+    fn open(&mut self, name: &str) -> Result<&'static str, String> {
+        self.opened.borrow_mut().push(name.to_string());
+        Ok("shell")
+    }
+    fn owner_at(&self, _x: f64, _y: f64) -> Option<TargetBinding> {
+        *self.under.borrow()
+    }
+    fn opened_app(&mut self) -> Option<TargetBinding> {
+        *self.launched.borrow()
+    }
 }
 
 impl FakeInput {
@@ -185,6 +208,10 @@ pub struct FakeHandles {
     pub released: Rc<RefCell<Vec<Vec<String>>>>,
     pub fail_after: Rc<RefCell<Option<usize>>>,
     pub alive: Rc<RefCell<HashMap<u32, u64>>>,
+    pub copied: Rc<RefCell<Vec<[f64; 4]>>>,
+    pub opened: Rc<RefCell<Vec<String>>>,
+    pub under: Rc<RefCell<Option<TargetBinding>>>,
+    pub launched: Rc<RefCell<Option<TargetBinding>>>,
 }
 
 /// Fake backends. `target` makes the fake capture report frames from that
@@ -213,6 +240,10 @@ pub fn backends(target: Option<TargetBinding>) -> (Backends, FakeHandles) {
         released: input.released.clone(),
         fail_after: input.fail_after.clone(),
         alive: probe.alive.clone(),
+        copied: capture.copied.clone(),
+        opened: input.opened.clone(),
+        under: input.under.clone(),
+        launched: input.launched.clone(),
     };
     (
         Backends {

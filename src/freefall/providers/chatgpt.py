@@ -39,6 +39,7 @@ import asyncio
 import atexit
 import json
 import os
+import sys
 import re
 import subprocess
 from collections import deque
@@ -146,21 +147,38 @@ def _candidate_dirs(home: Path) -> list[str]:
         str(home / ".cargo/bin"),
     ]
     dirs += sorted(glob(str(home / ".nvm/versions/node/*/bin")), reverse=True)
+    if sys.platform == "win32":
+        # npm's global folder, scoop, and the user's own programs.
+        appdata = os.environ.get("APPDATA")
+        local = os.environ.get("LOCALAPPDATA")
+        dirs = [d for d in [
+            appdata and str(Path(appdata) / "npm"),
+            str(home / "scoop" / "shims"),
+            local and str(Path(local) / "Programs" / "codex"),
+            str(home / ".cargo" / "bin"),
+        ] if d]
     return dirs
 
 
 def ownership_issue() -> str | None:
-    """Windows needs a native ownership check before we can trust a CLI."""
-    if not hasattr(os, "getuid"):
-        return (
-            "Freefall could not find a trusted Codex CLI because file ownership checks "
-            "are unavailable on this platform. Choose another provider."
-        )
-    return None
+    """None when this platform can check who owns and may write a file
+    (POSIX ownership, or Windows owners and ACLs); else why not."""
+    if hasattr(os, "getuid") or sys.platform == "win32":
+        return None
+    return (
+        "Freefall could not find a trusted Codex CLI because file ownership checks "
+        "are unavailable on this platform. Choose another provider."
+    )
 
 
 def _safe_owner(path: Path) -> bool:
-    """Owned by root or this user, not writable by others (or by a group that is not wheel/admin)."""
+    """Owned by root or this user, not writable by others (or by a group that is not wheel/admin).
+    Windows: owned by this user, SYSTEM, Administrators or TrustedInstaller, and
+    writable by no one else (its ACL, not the mode bits)."""
+    if sys.platform == "win32":
+        from .._win32 import trusted_path
+
+        return trusted_path(str(path))
     if ownership_issue():
         return False
     try:
@@ -225,7 +243,8 @@ def find_codex(config: Any = None, env: dict[str, str] | None = None, home: Path
         if folder in seen or not _safe_owner(Path(folder)):
             continue
         seen.add(folder)
-        found = trusted_executable(os.path.join(folder, "codex"))
+        names = ("codex.exe", "codex.cmd") if sys.platform == "win32" else ("codex",)
+        found = next((f for f in (trusted_executable(os.path.join(folder, n)) for n in names) if f), None)
         if found:
             return found
     return None

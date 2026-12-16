@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Build the Freefall MSI for Windows x64: the client and the bundled brain.
+  Build the Freefall MSI for Windows x64: the tray app, the client and the bundled brain.
 
 .DESCRIPTION
-  1. cargo build --locked --release of freefall-windows.
+  1. cargo build --locked --release of freefall-windows and the tray app (clients\windows-app).
   2. A standalone CPython (python-build-standalone "install_only" archive for
      x86_64-pc-windows-msvc), checked against the SHA-256 you pass.
   3. The brain installed into it from this checkout with its exactly pinned
@@ -20,7 +20,9 @@ param(
   [Parameter(Mandatory = $true)] [string] $PythonUrl,
   [Parameter(Mandatory = $true)] [ValidatePattern('^[0-9a-fA-F]{64}$')] [string] $PythonSha256,
   [string] $Version = "0.2.0",
-  [string] $WixVersion = "5.0.2"
+  [string] $WixVersion = "5.0.2",
+  # On-device speech to text (the local-stt extra, about 120 MB), as the macOS DMG ships it.
+  [switch] $NoLocalSpeech
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,14 +41,25 @@ Write-Host "1/4 client (release)"
 # and the cargo registry (which holds the user name); map both to neutral names.
 $CargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $HOME ".cargo" }
 $PreviousRustFlags = $env:RUSTFLAGS
+$PreviousEncoded = $env:CARGO_ENCODED_RUSTFLAGS
 try {
   $env:RUSTFLAGS = "--remap-path-prefix=$Root=freefall --remap-path-prefix=$CargoHome=cargo"
+  # RUSTFLAGS splits on spaces, so a checkout or cargo home with a space in its
+  # path ("D:\Personal Project") breaks the flags; the encoded form (0x1F
+  # between flags) keeps them whole and takes precedence when set.
+  $env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$Root=freefall" + [char]0x1F + "--remap-path-prefix=$CargoHome=cargo"
   cargo build --locked --release --manifest-path (Join-Path $Root "clients\Cargo.toml") -p freefall-windows --bin freefall-windows
   if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
+  # The tray app is its own workspace (clients\windows-app\Cargo.toml).
+  cargo build --locked --release --manifest-path (Join-Path $Root "clients\windows-app\Cargo.toml") --bin Freefall
+  if ($LASTEXITCODE -ne 0) { throw "cargo build of the tray app failed" }
 } finally {
   $env:RUSTFLAGS = $PreviousRustFlags
+  $env:CARGO_ENCODED_RUSTFLAGS = $PreviousEncoded
 }
 Copy-Item -LiteralPath (Join-Path $Root "clients\target\release\freefall-windows.exe") -Destination (Join-Path $Stage "bin")
+$AppTarget = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $Root "clients\windows-app\target" }
+Copy-Item -LiteralPath (Join-Path $AppTarget "release\Freefall.exe") -Destination (Join-Path $Stage "bin")
 
 Write-Host "2/4 standalone Python, checked"
 $Archive = Join-Path $Out "python.tar.gz"
@@ -60,7 +73,8 @@ if (-not (Test-Path -LiteralPath $Python)) { throw "the archive has no python\py
 
 Write-Host "3/4 brain and its pinned dependencies (wheels only)"
 $PyDir = Join-Path $Stage "brain\python"
-& $Python -I -m pip install --disable-pip-version-check --no-cache-dir --no-compile --no-warn-script-location --only-binary=:all: $Root
+$Spec = if ($NoLocalSpeech) { $Root } else { "$Root[local-stt]" }
+& $Python -I -m pip install --disable-pip-version-check --no-cache-dir --no-compile --no-warn-script-location --only-binary=:all: $Spec
 if ($LASTEXITCODE -ne 0) { throw "pip install of the brain failed" }
 # Strip this machine's paths, as the macOS DMG build does:
 # - direct_url.json records the checkout this was installed from (file:///...);

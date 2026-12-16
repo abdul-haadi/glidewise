@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use crate::backend::{AxAction, Backends};
 use crate::lines::{self, Line};
 use crate::media::{self, MediaKind};
-use crate::plan::{self, Mapping};
+use crate::plan::{self, Mapping, PlannedEvent};
 use crate::privacy::{self, CaptureScope, FrameGuard, TargetBinding};
 use crate::protocol::*;
 use crate::safety::{self, ConfirmPolicy, Decision, InputArbiter, UserEvent};
@@ -28,6 +28,8 @@ pub struct ClientConfig {
     pub scope: CaptureScope,
     pub drive_consent: bool,
     pub confirm: ConfirmPolicy,
+    /// The app has an overlay: advertise `draw` and hand draw lines to it.
+    pub draw: bool,
     /// `platform` in session.create (macos, windows, linux): the brain plans
     /// ctrl shortcuts on Windows and Linux. From the client name by default.
     pub platform: Option<String>,
@@ -41,6 +43,7 @@ impl ClientConfig {
             scope: CaptureScope::FullScreen { display: 1 },
             drive_consent: false,
             confirm: ConfirmPolicy::Deny,
+            draw: false,
             platform: platform_of(client_name).map(str::to_string),
         }
     }
@@ -82,6 +85,54 @@ pub struct Client<T: Transport> {
     pub said: Vec<String>,
     pub labels: Vec<String>,
     pub results: Vec<CommandResult>,
+    /// Confirmations waiting for the user ([`ConfirmPolicy::Ask`] only).
+    pub confirms: Vec<ConfirmRequest>,
+    /// Sequence of the push-to-talk audio chunks sent.
+    audio_seq: u32,
+    /// Draw lines for the app's overlay, in arrival order ([`ClientConfig::draw`]).
+    pub draws: Vec<Drawing>,
+    /// Where acting lines are about to act (global pixels), for the overlay.
+    pub previews: Vec<Preview>,
+    /// The user's own Esc presses since the app last looked (one Esc clears
+    /// drawings and silences speech; two within a second stop everything).
+    pub escapes: u32,
+    /// The last `client.state` sent (sent again only when it changes).
+    last_state: Option<Value>,
+    /// Background mode with no app chosen: the app the last click or `open`
+    /// reached, where keys and typing go (as the Mac client's `lastPID`).
+    acting: Option<TargetBinding>,
+    /// The Live model's voice: PCM16 24 kHz mono chunks, oldest first.
+    pub voice: Vec<Vec<u8>>,
+}
+
+/// One draw line for the overlay: the line as the brain wrote it, and how its
+/// frame pixels map to the screen.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Drawing {
+    pub cmd_id: String,
+    pub line: String,
+    /// The frame shows `region` (`[x, y, w, h]`, global pixels) at `frame` size.
+    pub region: [f64; 4],
+    pub frame: [u32; 2],
+    /// For `#N` lines: the element's frame in global pixels.
+    pub element: Option<[f64; 4]>,
+}
+
+/// The gate is checking a line that acts at (x, y), global pixels; or, with
+/// `withdrawn`, that line will not run after all.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Preview {
+    pub cmd_id: String,
+    pub x: f64,
+    pub y: f64,
+    pub withdrawn: bool,
+}
+
+/// Frame pixels to global pixels for a rect.
+pub fn rect_to_global(m: &Mapping, r: [f64; 4]) -> [f64; 4] {
+    let sx = m.region[2] / m.frame[0].max(1) as f64;
+    let sy = m.region[3] / m.frame[1].max(1) as f64;
+    [m.region[0] + r[0] * sx, m.region[1] + r[1] * sy, r[2] * sx, r[3] * sy]
 }
 
 impl<T: Transport> Client<T> {
@@ -110,7 +161,60 @@ impl<T: Transport> Client<T> {
             said: Vec::new(),
             labels: Vec::new(),
             results: Vec::new(),
+            confirms: Vec::new(),
+            audio_seq: 0,
+            draws: Vec::new(),
+            previews: Vec::new(),
+            escapes: 0,
+            last_state: None,
+            acting: None,
+            voice: Vec::new(),
         }
+    }
+
+    /// The displays the capture backend sees (ids, origins, sizes).
+    pub fn displays(&self) -> Vec<DisplayInfo> {
+        self.b.capture.displays()
+    }
+
+    /// Tell the brain what happened to its drawings (the user cleared them).
+    pub fn draw_event(&mut self, kind: brain::DrawKind, ids: Vec<String>, by: brain::DrawBy) -> Result<(), String> {
+        if !self.cfg.draw {
+            return Ok(());
+        }
+        let e = brain::DrawEvent { kind, ids: (!ids.is_empty()).then_some(ids), by: Some(by) };
+        self.send(ev::DRAW_EVENT, &e)
+    }
+
+    fn mapping_for(&self, seq: Option<u32>) -> Option<Mapping> {
+        match seq {
+            Some(s) => self.frames.iter().find(|(f, _)| *f == s).map(|(_, m)| *m),
+            None => self.frames.back().map(|(_, m)| *m),
+        }
+    }
+
+    /// A draw line: checked against password fields, then queued for the overlay.
+    fn draw(&mut self, c: &WireCommand) -> Result<Value, String> {
+        if !self.cfg.draw {
+            return Ok(json!({ "via": "noop" }));
+        }
+        let m = self.mapping_for(c.frame_seq.or(c.seq)).ok_or("no_frame_mapping")?;
+        let element = match &c.element {
+            Some(r) => {
+                let (_, table) = self.tables.iter().find(|(t, _)| *t == r.table).ok_or("stale_target")?;
+                let el = table.iter().find(|e| e.n == Some(r.n)).ok_or("stale_target")?;
+                Some(rect_to_global(&m, [el.x as f64, el.y as f64, el.w as f64, el.h as f64]))
+            }
+            None => None,
+        };
+        let area = element.or_else(|| lines::draw_bounds(&c.line).map(|r| rect_to_global(&m, r)));
+        if let Some(a) = area
+            && self.b.ax.secure_in(a)
+        {
+            return Err("draw_secure_field: a password field is there; nothing is drawn over it".into());
+        }
+        self.draws.push(Drawing { cmd_id: c.cmd_id.clone(), line: c.line.clone(), region: m.region, frame: m.frame, element });
+        Ok(json!({ "via": "overlay" }))
     }
 
     pub fn now(&self) -> f64 {
@@ -142,6 +246,9 @@ impl<T: Transport> Client<T> {
             CaptureScope::FullScreen { .. } => None,
         };
         let mut capabilities = vec![CAPABILITIES[0].to_string()];
+        if self.cfg.draw {
+            capabilities.push(CAP_DRAW.to_string());
+        }
         if target_app.is_some() {
             capabilities.push(CAPABILITIES[1].to_string()); // element tables need a bound target
         }
@@ -178,8 +285,100 @@ impl<T: Transport> Client<T> {
         Err("no session.created from the brain".into())
     }
 
+    /// A new request. As on macOS, it resumes input after a stop: the user
+    /// asked for something new, so Esc twice no longer holds.
     pub fn send_text(&mut self, text: &str) -> Result<(), String> {
+        self.resume_input();
         self.send(ev::INPUT_TEXT_APPEND, &json!({ "text": text }))
+    }
+
+    /// The answer card's Insert: the brain types `text` into the focused
+    /// field as a `type` command, through the safety gate in this session's
+    /// mode (Dry run only plans it). The caller passes one sanitized line.
+    pub fn insert_answer(&mut self, text: &str) -> Result<(), String> {
+        self.resume_input();
+        self.send(ev::ANSWER_INSERT, &json!({ "text": text }))
+    }
+
+    /// One push-to-talk chunk: 24 kHz mono PCM16, little endian.
+    pub fn send_audio(&mut self, pcm16: &[u8]) -> Result<(), String> {
+        if pcm16.len() % 2 != 0 {
+            return Err("PCM16 needs whole samples".into());
+        }
+        self.audio_seq = self.audio_seq.wrapping_add(1);
+        self.t
+            .send_binary(media::encode(MediaKind::AudioIn, self.now(), self.audio_seq, pcm16))
+    }
+
+    /// Push to talk released: the brain transcribes what it got. `pointer`
+    /// (global pixels) is where a spoken "click" lands. A new request, so
+    /// input resumes after a stop (as on macOS).
+    pub fn end_audio(&mut self, pointer: Option<(f64, f64)>) -> Result<(), String> {
+        self.resume_input();
+        let data = match pointer {
+            Some((x, y)) => json!({ "pointer": { "x": x.round(), "y": y.round() } }),
+            None => json!({}),
+        };
+        self.send(ev::INPUT_AUDIO_END, &data)
+    }
+
+    /// History's Replay: the brain starts it as a model task (never remembered).
+    pub fn send_replay(&mut self, text: &str) -> Result<(), String> {
+        self.resume_input();
+        self.send(ev::INPUT_TEXT_APPEND, &json!({ "text": text, "replay": true }))
+    }
+
+    /// The planner's memory context ("" clears it). At most 2000 characters.
+    pub fn set_memory(&mut self, text: &str) -> Result<(), String> {
+        let t: String = text.chars().take(2000).collect();
+        self.send(ev::MEMORY_SET, &json!({ "text": t }))
+    }
+
+    /// Live on: the microphone then streams continuously (send_audio) and the
+    /// realtime model acts through the same gate. `speak`: play its voice.
+    pub fn live_start(&mut self, provider: Option<&str>, speak: bool) -> Result<(), String> {
+        self.resume_input();
+        let mut d = json!({ "speak": speak });
+        if let Some(p) = provider {
+            d["provider"] = json!(p);
+        }
+        self.send(ev::LIVE_START, &d)
+    }
+
+    pub fn live_stop(&mut self) -> Result<(), String> {
+        self.voice.clear();
+        self.send(ev::LIVE_STOP, &json!({}))
+    }
+
+    pub fn resume_input(&mut self) {
+        self.stopped = false;
+        self.arbiter.kill.reset();
+    }
+
+    /// The user's answer to a waiting confirmation. Approval counts only
+    /// while not stopped; an unknown or already answered id is ignored.
+    pub fn reply_confirm(&mut self, confirm_id: &str, approved: bool) -> Result<(), String> {
+        let Some(i) = self.confirms.iter().position(|r| r.confirm_id == confirm_id) else {
+            return Ok(());
+        };
+        let r = self.confirms.remove(i);
+        let approved = approved && !self.stopped;
+        self.log.push(format!("confirm {approved:?}: {}", r.summary));
+        self.send(
+            ev::CONFIRM_REPLY,
+            &ConfirmReply {
+                confirm_id: r.confirm_id,
+                approved,
+            },
+        )
+    }
+
+    /// The Stop button: the same as Esc twice. Pending commands fail, held
+    /// input is let go, waiting confirmations are declined, the brain is told.
+    pub fn user_stop(&mut self) -> Result<(), String> {
+        self.stopped = true;
+        self.arbiter.kill.trigger("stopped by the user");
+        self.halt(NackScope::Escape)
     }
 
     /// Capture and send one frame if the scope allows it, then the target's
@@ -291,7 +490,16 @@ impl<T: Transport> Client<T> {
         let text = match self.t.recv(timeout)? {
             // Only when nothing has arrived: a stop already sent comes first.
             None => return self.run_queue().map(|_| None),
-            Some(Incoming::Binary(_)) => return Ok(None), // agent voice: not in this skeleton
+            Some(Incoming::Binary(b)) => {
+                // The Live model's voice. Anything else binary from the brain is ignored.
+                if let Ok((MediaKind::VoiceOut, _, _, pcm)) = media::decode(&b)
+                    && pcm.len() % 2 == 0
+                    && self.voice.len() < 500
+                {
+                    self.voice.push(pcm.to_vec());
+                }
+                return Ok(None);
+            }
             Some(Incoming::Closed) => return Err("brain closed the session".into()),
             Some(Incoming::Text(t)) => t,
         };
@@ -319,6 +527,9 @@ impl<T: Transport> Client<T> {
                 self.queue.extend(c.cmds.iter().cloned());
                 self.run_queue()?;
             }
+            BrainEvent::ConfirmRequest(r) if self.cfg.confirm == ConfirmPolicy::Ask && !self.stopped => {
+                self.confirms.push(r.clone());
+            }
             BrainEvent::ConfirmRequest(r) => {
                 let approved = self.cfg.confirm == ConfirmPolicy::Approve && !self.stopped;
                 self.log.push(format!("confirm {:?}: {}", approved, r.summary));
@@ -331,8 +542,10 @@ impl<T: Transport> Client<T> {
                 )?;
             }
             BrainEvent::AxQuery(q) => {
-                // Only the bound target's elements; without one, nothing (no other app is read).
-                let (elements, frame) = match (self.binding(), self.frames.back().map(|(_, m)| *m)) {
+                // The bound target's elements; without one, the app in front
+                // (as on macOS). Its name is never sent (app stays null).
+                let who = self.binding().or_else(|| self.b.probe.frontmost());
+                let (elements, frame) = match (who, self.frames.back().map(|(_, m)| *m)) {
                     (Some(target), Some(m)) => {
                         let tree = self.b.ax.tree(target, m.region, m.frame)?;
                         (privacy::element_table(&tree, target, m.frame).0, Some(m.frame))
@@ -353,7 +566,37 @@ impl<T: Transport> Client<T> {
                     },
                 )?;
             }
-            BrainEvent::TaskUpdated(_) | BrainEvent::Other(_) => {}
+            BrainEvent::Safety { started, event } => {
+                if event.withdrawn == Some(true) {
+                    self.previews.push(Preview { cmd_id: event.cmd_id.clone(), x: 0.0, y: 0.0, withdrawn: true });
+                } else if *started
+                    && let Some(t) = &event.target
+                    && let Some(m) = self.mapping_for(event.frame_seq)
+                {
+                    let g = rect_to_global(&m, [t.x, t.y, 0.0, 0.0]);
+                    self.previews.push(Preview { cmd_id: event.cmd_id.clone(), x: g[0], y: g[1], withdrawn: false });
+                }
+            }
+            BrainEvent::Ink(i) => {
+                // The legacy ink event: drawn like the matching draw line.
+                let p = |k: &str| i.params.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+                let color = i.color.as_deref().map(|c| format!(" color={c}")).unwrap_or_default();
+                let line = match i.shape {
+                    brain::InkShape::Rect => Some(format!("box {} {} {} {}{color}", p("x"), p("y"), p("w"), p("h"))),
+                    brain::InkShape::Circle => Some(format!("circle {} {} {}{color}", p("x"), p("y"), p("r").max(4.0))),
+                    brain::InkShape::Clear => Some("clear".to_string()),
+                    _ => None,
+                };
+                if let (Some(line), true, Some(m)) = (line, self.cfg.draw, self.mapping_for(None)) {
+                    self.draws.push(Drawing { cmd_id: String::new(), line, region: m.region, frame: m.frame, element: None });
+                }
+            }
+            BrainEvent::TaskUpdated(_)
+            | BrainEvent::Clock(_)
+            | BrainEvent::LiveState(_)
+            | BrainEvent::LiveTranscript(_)
+            | BrainEvent::LiveActivity(_)
+            | BrainEvent::Other(_) => {}
         }
         Ok(())
     }
@@ -418,11 +661,19 @@ impl<T: Transport> Client<T> {
             return Err("bad_command: stopped by the user".into());
         }
         let line = lines::parse(&c.line).map_err(|e| format!("bad_command: {e}"))?;
+        if matches!(line, Line::Draw { .. }) {
+            return self.draw(c);
+        }
         if !line.posts_input() {
             return Ok(json!({ "via": "noop" }));
         }
-        let target = self.binding();
-        safety::check_mode(self.cfg.mode, c.mode, self.cfg.drive_consent, target.is_some())?;
+        let mut target = self.binding();
+        // Background mode with no app chosen, as on the Mac: a click acts in
+        // the app under it, `open "App"` in the app it opened, and keys go to
+        // the app the last of those reached. Element lines still need a
+        // chosen app (their tables come only from one).
+        let roaming = self.cfg.mode == Mode::Background && target.is_none() && !line.is_element();
+        safety::check_mode(self.cfg.mode, c.mode, self.cfg.drive_consent, target.is_some() || roaming)?;
         if line.is_element() {
             return self.run_element(c, &line);
         }
@@ -435,7 +686,16 @@ impl<T: Transport> Client<T> {
             return Ok(json!({ "via": "hid-events", "released": released }));
         }
         if let Line::Open { target } = &line {
-            return self.open(target);
+            let r = self.open(target)?;
+            if roaming {
+                // Keys after the open go to what it opened, never to the app
+                // used before it (a link or folder leaves none).
+                self.acting = self.b.input.opened_app().filter(|t| t.pid != std::process::id());
+            }
+            return Ok(r);
+        }
+        if let Line::Copy { x, y, w, h } = line {
+            return self.copy(c, [x as f64, y as f64, w as f64, h as f64]);
         }
         let seq = c.frame_seq.or(c.seq).ok_or("no_frame_mapping")?;
         let mapping = self
@@ -449,6 +709,9 @@ impl<T: Transport> Client<T> {
             let planned: Vec<String> = events.iter().map(ToString::to_string).collect();
             return Ok(json!({ "via": "dry-run", "planned": planned }));
         }
+        if roaming {
+            target = Some(self.roaming_target(&events)?);
+        }
         match self.b.input.post(&events, self.cfg.mode, target) {
             Ok(via) => Ok(json!({ "via": via })),
             Err(e) => {
@@ -461,6 +724,27 @@ impl<T: Transport> Client<T> {
                 Err(e)
             }
         }
+    }
+
+    /// Background mode with no app chosen: the app these events act in. A
+    /// line with a pointer acts in the app under its first point, which then
+    /// takes the keys that follow; a keys-only line goes to that app. Never
+    /// this client's own windows, never an app that has exited since.
+    fn roaming_target(&mut self, events: &[PlannedEvent]) -> Result<TargetBinding, String> {
+        let point = events.iter().find_map(|e| match e {
+            PlannedEvent::MouseMove { x, y } => Some((*x, *y)),
+            _ => None,
+        });
+        let t = match point {
+            Some((x, y)) => self.b.input.owner_at(x, y).ok_or("no_target_app")?,
+            None => self.acting.ok_or("no_target_app")?,
+        };
+        if t.pid == std::process::id() || self.b.probe.start_time(t.pid) != Some(t.start_time) {
+            self.acting = None;
+            return Err("no_target_app".into());
+        }
+        self.acting = Some(t);
+        Ok(t)
     }
 
     /// Let go of every key and button the agent holds (drive mode), as a stop
@@ -503,6 +787,9 @@ impl<T: Transport> Client<T> {
         };
         let mut strongest = Decision::Ignore;
         for e in events {
+            if e.tag != safety::EVENT_TAG && matches!(e.kind, safety::UserEventKind::KeyDown { escape: true }) {
+                self.escapes += 1;
+            }
             match self.on_user_event(e)? {
                 Decision::KillAll => strongest = Decision::KillAll,
                 Decision::Interrupt if strongest == Decision::Ignore => strongest = Decision::Interrupt,
@@ -515,7 +802,62 @@ impl<T: Transport> Client<T> {
     /// `open "name"`: no input events. A session with a target app opens only
     /// that app (`Notepad` is `notepad.exe`). Dry-run plans it; the clients
     /// have no launcher yet, so acting says so instead of acknowledging it.
-    fn open(&self, name: &str) -> Result<Value, String> {
+    /// `copy X Y W H`: frame pixels to the screen, then the picture to the
+    /// clipboard. In Private mode only inside the target's own windows.
+    fn copy(&mut self, c: &WireCommand, r: [f64; 4]) -> Result<Value, String> {
+        let m = self.mapping_for(c.frame_seq.or(c.seq)).ok_or("no_frame_mapping")?;
+        if r[0] + r[2] > m.frame[0] as f64 + 0.5 || r[1] + r[3] > m.frame[1] as f64 + 0.5 {
+            return Err("bad_command: copy region ends outside screenshot".into());
+        }
+        let g = rect_to_global(&m, r);
+        if let Some(target) = self.binding() {
+            let inside = self.b.capture.windows().iter().any(|w| {
+                w.owner == target
+                    && g[0] >= w.rect[0] - 0.5
+                    && g[1] >= w.rect[1] - 0.5
+                    && g[0] + g[2] <= w.rect[0] + w.rect[2] + 0.5
+                    && g[1] + g[3] <= w.rect[1] + w.rect[3] + 0.5
+            });
+            if !inside {
+                return Err("off_target_window: Private mode copies only from the app's own windows".into());
+            }
+        }
+        if self.cfg.mode == Mode::DryRun {
+            return Ok(json!({ "via": "dry-run", "planned": [format!("copy picture {:.0} {:.0} {:.0} {:.0}", g[0], g[1], g[2], g[3])] }));
+        }
+        self.b.capture.copy_picture(g).map(|via| json!({ "via": via }))
+    }
+
+    /// `client.state` when it changed: held keys, pointer, the bound app when
+    /// in front, and the focused element (role, name, dialog; never a value)
+    /// that the brain's Space/Return check reads.
+    pub fn publish_state(&mut self, pointer: Point) -> Result<(), String> {
+        let frontmost = self.b.probe.frontmost();
+        let mut focus = self.b.ax.focus(self.binding());
+        if let Some(f) = focus.as_mut() {
+            f.after_cmd = self.results.last().map(|r| r.cmd_id.clone());
+        }
+        let state = ClientState {
+            held: self.b.input.held(),
+            frontmost_app: privacy::frontmost_for_wire(frontmost, &self.cfg.scope),
+            pointer,
+            drive_consent: (self.cfg.mode == Mode::Drive).then_some(self.cfg.drive_consent),
+            ax_focus: focus,
+        };
+        let v = serde_json::to_value(&state).map_err(|e| e.to_string())?;
+        // after_cmd alone changing is not news.
+        let mut key = v.clone();
+        if let Some(f) = key.get_mut("ax_focus").and_then(Value::as_object_mut) {
+            f.remove("after_cmd");
+        }
+        if self.last_state.as_ref() == Some(&key) {
+            return Ok(());
+        }
+        self.last_state = Some(key);
+        self.send(ev::CLIENT_STATE, &state)
+    }
+
+    fn open(&mut self, name: &str) -> Result<Value, String> {
         let app = |s: &str| s.trim().to_lowercase().trim_end_matches(".exe").to_string();
         if let CaptureScope::Private { name: target, .. } = &self.cfg.scope
             && app(name) != app(target)
@@ -525,7 +867,7 @@ impl<T: Transport> Client<T> {
         if self.cfg.mode == Mode::DryRun {
             return Ok(json!({ "via": "dry-run", "planned": ["open"] }));
         }
-        Err("bad_command: this client cannot open apps or folders yet".into())
+        self.b.input.open(name).map(|via| json!({ "via": via }))
     }
 
     fn run_element(&mut self, c: &WireCommand, line: &Line) -> Result<Value, String> {
@@ -618,6 +960,25 @@ impl<T: Transport> Client<T> {
                 NackScope::Escape
             }
         };
+        self.halt(scope)?;
+        Ok(d)
+    }
+
+    /// Cancel pending work, release held input, decline waiting
+    /// confirmations on a stop, and tell the brain.
+    fn halt(&mut self, scope: NackScope) -> Result<(), String> {
+        if scope == NackScope::Escape {
+            for r in std::mem::take(&mut self.confirms) {
+                self.log.push(format!("confirm false (stopped): {}", r.summary));
+                self.send(
+                    ev::CONFIRM_REPLY,
+                    &ConfirmReply {
+                        confirm_id: r.confirm_id,
+                        approved: false,
+                    },
+                )?;
+            }
+        }
         let released = self.release_input();
         self.wake = None;
         let cmd_ids: Vec<String> = self.queue.drain(..).map(|c| c.cmd_id).collect();
@@ -635,8 +996,7 @@ impl<T: Transport> Client<T> {
             released,
         };
         self.send(ev::INPUT_NACK, &nack)?;
-        self.send_results()?;
-        Ok(d)
+        self.send_results()
     }
 
     /// `client.state` with the pointer and held keys. `frontmost` is the
@@ -652,6 +1012,7 @@ impl<T: Transport> Client<T> {
             frontmost_app: privacy::frontmost_for_wire(frontmost, &self.cfg.scope),
             pointer,
             drive_consent: (self.cfg.mode == Mode::Drive).then_some(self.cfg.drive_consent),
+            ax_focus: None,
         };
         self.send(ev::CLIENT_STATE, &state)
     }

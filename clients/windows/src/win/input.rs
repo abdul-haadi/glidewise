@@ -33,6 +33,8 @@ use crate::winlist;
 #[derive(Default)]
 pub struct WinInput {
     held: Held,
+    /// The Start menu app the last `open` started (its parsing name).
+    opened: Option<String>,
 }
 
 fn err(what: &'static str) -> impl Fn(windows::core::Error) -> String {
@@ -258,6 +260,50 @@ impl WinInput {
 impl Input for WinInput {
     fn name(&self) -> &'static str {
         "win32"
+    }
+
+    fn open(&mut self, name: &str) -> Result<&'static str, String> {
+        self.opened = None;
+        let (via, app) = super::launch::open(name)?;
+        self.opened = app;
+        Ok(via)
+    }
+
+    /// The app whose window takes a click at this point (the same check
+    /// background posting makes for every pointer message).
+    fn owner_at(&self, x: f64, y: f64) -> Option<TargetBinding> {
+        // SAFETY: a plain query; the window is only read.
+        let h = unsafe {
+            WindowFromPoint(POINT {
+                x: x.floor() as i32,
+                y: y.floor() as i32,
+            })
+        };
+        if h.0.is_null() {
+            return None;
+        }
+        let pid = probe::pid_of(h);
+        Some(TargetBinding {
+            pid,
+            start_time: probe::start_time(pid)?,
+        })
+    }
+
+    /// The topmost visible window of the app just opened, waiting up to 4 s
+    /// for it to start.
+    fn opened_app(&mut self) -> Option<TargetBinding> {
+        let parsing = self.opened.take()?;
+        let deadline = std::time::Instant::now() + Duration::from_secs(4);
+        loop {
+            let found = probe::windows().into_iter().find_map(|(_, w)| {
+                (w.on_screen && probe::image_path(w.owner.pid).is_some_and(|p| crate::open::image_matches(&parsing, &p)))
+                    .then_some(w.owner)
+            });
+            if found.is_some() || std::time::Instant::now() >= deadline {
+                return found;
+            }
+            std::thread::sleep(Duration::from_millis(150));
+        }
     }
 
     fn post(

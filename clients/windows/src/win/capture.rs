@@ -341,9 +341,83 @@ fn intersect(a: [f64; 4], b: [f64; 4]) -> Option<[f64; 4]> {
     (x2 > x1 && y2 > y1).then_some([x1, y1, x2 - x1, y2 - y1])
 }
 
+/// A 32-bit BGRA image as a bottom-up CF_DIB (BITMAPINFOHEADER + pixels).
+pub fn dib(img: &Bgra) -> Vec<u8> {
+    let (w, h) = (img.width as usize, img.height as usize);
+    let mut out = Vec::with_capacity(40 + w * h * 4);
+    out.extend_from_slice(&40u32.to_le_bytes()); // biSize
+    out.extend_from_slice(&(w as i32).to_le_bytes());
+    out.extend_from_slice(&(h as i32).to_le_bytes()); // positive: bottom-up
+    out.extend_from_slice(&1u16.to_le_bytes()); // planes
+    out.extend_from_slice(&32u16.to_le_bytes()); // bits
+    out.extend_from_slice(&0u32.to_le_bytes()); // BI_RGB
+    out.extend_from_slice(&((w * h * 4) as u32).to_le_bytes());
+    out.extend_from_slice(&[0u8; 16]); // resolution, colors
+    for row in (0..h).rev() {
+        let line = &img.data[row * w * 4..(row + 1) * w * 4];
+        // Opaque: captured pixels have no meaningful alpha.
+        out.extend(line.chunks_exact(4).flat_map(|p| [p[0], p[1], p[2], 255]));
+    }
+    out
+}
+
+fn set_clipboard_dib(bytes: &[u8]) -> Result<(), String> {
+    use windows::Win32::Foundation::{GlobalFree, HANDLE, HGLOBAL};
+    use windows::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData};
+    use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock};
+    const CF_DIB: u32 = 8;
+    // SAFETY: the global block is sized for `bytes`, written while locked, and
+    // owned by the clipboard once SetClipboardData succeeds (freed otherwise).
+    unsafe {
+        let mem: HGLOBAL = GlobalAlloc(GMEM_MOVEABLE, bytes.len()).map_err(|e| format!("copy: memory: {e}"))?;
+        let p = GlobalLock(mem) as *mut u8;
+        if p.is_null() {
+            let _ = GlobalFree(Some(mem));
+            return Err("copy: could not lock memory".into());
+        }
+        std::ptr::copy_nonoverlapping(bytes.as_ptr(), p, bytes.len());
+        let _ = GlobalUnlock(mem);
+        let mut opened = false;
+        for _ in 0..10 {
+            if OpenClipboard(None).is_ok() {
+                opened = true;
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(30)); // another app holds it
+        }
+        if !opened {
+            let _ = GlobalFree(Some(mem));
+            return Err("copy: the clipboard is busy".into());
+        }
+        let _ = EmptyClipboard();
+        let r = SetClipboardData(CF_DIB, Some(HANDLE(mem.0)));
+        let _ = CloseClipboard();
+        if let Err(e) = r {
+            let _ = GlobalFree(Some(mem));
+            return Err(format!("copy: {e}"));
+        }
+    }
+    Ok(())
+}
+
 impl Capture for WinCapture {
     fn refresh(&mut self) {
         self.refresh_layout();
+    }
+
+    fn copy_picture(&mut self, rect: [f64; 4]) -> Result<&'static str, String> {
+        self.refresh_layout();
+        let (cx, cy) = (rect[0] + rect[2] / 2.0, rect[1] + rect[3] / 2.0);
+        let display = self
+            .monitors
+            .iter()
+            .position(|m| cx >= m.rect[0] as f64 && cy >= m.rect[1] as f64 && cx < m.rect[2] as f64 && cy < m.rect[3] as f64)
+            .ok_or("copy: the region is on no display")? as u32
+            + 1;
+        let (img, mrect) = self.monitor_stream(display)?;
+        let part = frame::crop(img, [mrect[0] as f64, mrect[1] as f64], rect)?;
+        set_clipboard_dib(&dib(&part))?;
+        Ok("clipboard")
     }
 
     fn displays(&self) -> Vec<DisplayInfo> {

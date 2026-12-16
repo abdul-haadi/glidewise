@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freefall History</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { display: grid; grid-template-columns: 280px 1fr; height: 100vh; }
+  aside { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  aside input { margin: 12px; width: auto; }
+  #list { overflow-y: auto; flex: 1; padding: 0 8px 12px; }
+  #list h3 { font-size: 12px; color: var(--muted); margin: 12px 6px 4px; font-weight: 600; }
+  #list button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 8px 10px; border-radius: 6px; white-space: normal; }
+  #list button[aria-current=true] { background: var(--card); outline: 1px solid var(--line); }
+  #list .meta { font-size: 12px; color: var(--muted); }
+  main { padding: 20px 24px; overflow-y: auto; min-width: 0; }
+  main h1 { font-size: 18px; margin: 0 0 4px; }
+  .acts { display: flex; gap: 8px; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.line { font-family: "Cascadia Mono", Consolas, monospace; word-break: break-word; }
+  .bad { color: var(--bad); }
+  .said { margin: 12px 0; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<aside>
+  <input id="q" type="search" placeholder="Search tasks" aria-label="Search tasks">
+  <nav id="list" aria-label="Tasks"></nav>
+  <div style="padding: 8px 12px; border-top: 1px solid var(--line)"><button type="button" class="quiet" id="clear">Clear history</button></div>
+</aside>
+<main id="detail"><p class="muted">No tasks yet.</p></main>
+<script src="history.js"></script>
+</body>
+</html>

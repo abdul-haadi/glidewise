@@ -126,12 +126,15 @@ impl InputArbiter {
     }
 }
 
-/// What a client without UI answers to `confirm.request`.
+/// What the client answers to `confirm.request`. A client without UI denies
+/// (or approves, for tests); the app asks the user ([`ConfirmPolicy::Ask`]):
+/// the request waits in `Client::confirms` until `Client::reply_confirm`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ConfirmPolicy {
     #[default]
     Deny,
     Approve,
+    Ask,
 }
 
 /// May a command with `cmd_mode` run in a session in `session_mode`?

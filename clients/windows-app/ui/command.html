@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ask Freefall</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { height: 100%; }
+  body { display: flex; align-items: center; gap: 10px; padding: 0 14px; background: var(--card); }
+  input { flex: 1; font-size: 16px; border: 0 !important; background: transparent !important; min-height: 40px; }
+  input:focus-visible { outline: none; }
+  #note { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body>
+<img src="icon.png" alt="" width="24" height="24">
+<label for="q" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden">Ask Freefall</label>
+<input id="q" type="text" placeholder="Ask Freefall… (Enter sends, Esc closes)" autocomplete="off" spellcheck="true">
+<span class="muted small" id="note" role="status"></span>
+<script src="command.js"></script>
+</body>
+</html>

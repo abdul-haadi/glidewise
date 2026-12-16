@@ -203,7 +203,9 @@ class MissingKey(ValueError):
     def __init__(self, vendor: str, env: str):
         self.vendor, self.env = vendor, env
         name = VENDOR_NAMES.get(vendor, vendor)
-        super().__init__(f"No key for {name}. Add it in Settings > Models, or set {env}.")
+        from ..app_words import keys_place
+
+        super().__init__(f"No key for {name}. Add it in {keys_place()}, or set {env}.")
 
 
 SCRIPTED_VENDORS = {"fake"}
@@ -322,6 +324,10 @@ RECOVERY_HINTS = {
     "background_focus": "focusing that element would bring its app to the front, which Background mode never "
     "does. Click it by its position, or type into it with type #N; if it really needs focus, say so with say "
     "and ask the user to switch to Drive mode.",
+    "background_shortcut": "shortcuts with Ctrl, Alt, Shift or Win never reach an app in Background mode on "
+    "Windows. Do it without one: click the control by its position (for a browser's address bar, click the bar, "
+    'then type), use open "App name", open "Downloads" or open "https://..." for apps, folders and links, or if '
+    "only a shortcut will do, say so with say and ask the user to switch to Drive mode.",
 }
 MAX_RECOVERIES = 2  # refusals in a row before the task stops
 FOCUS_REPORT_LAG_S = 1.2  # a client.state this long after a focus move reflects it

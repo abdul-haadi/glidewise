@@ -49,6 +49,12 @@ fn button_msgs(b: Button) -> (u32, u32, usize) {
     }
 }
 
+/// Posted key messages carry no modifier state (apps read it from
+/// GetKeyState), so Ctrl+L or Win+E cannot reach a background app. The code
+/// before the colon is one the brain recovers from (`dispatch.RECOVERY_HINTS`).
+pub const BACKGROUND_SHORTCUT: &str = "background_shortcut: shortcuts with Ctrl, Alt, Shift or Win do not reach \
+     an app in Background mode on Windows; click the control instead, or use Drive mode";
+
 const MODIFIER_NAMES: [&str; 12] = [
     "cmd",
     "win",
@@ -104,7 +110,9 @@ pub fn messages(events: &[PlannedEvent]) -> Result<Vec<Msg>, String> {
             }
             PlannedEvent::KeyDown { key } | PlannedEvent::KeyUp { key } => {
                 if MODIFIER_NAMES.contains(&key.to_ascii_lowercase().as_str()) {
-                    return Err("bad_command: shortcuts with modifiers need drive mode on Windows".into());
+                    // Nothing was posted: the brain can plan around it
+                    // (click the field, `open` the app) instead of stopping.
+                    return Err(BACKGROUND_SHORTCUT.into());
                 }
                 let vk = match keys::virtual_key(key)? {
                     Vk::Code(vk) => vk,
@@ -223,7 +231,8 @@ mod tests {
             PlannedEvent::KeyDown { key: "control".into() },
             PlannedEvent::KeyDown { key: "s".into() },
         ];
-        assert!(messages(&ev).unwrap_err().contains("drive mode"));
+        let e = messages(&ev).unwrap_err();
+        assert!(e.starts_with("background_shortcut:") && e.contains("Drive mode"), "{e}");
     }
 
     #[test]

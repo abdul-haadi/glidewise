@@ -81,15 +81,83 @@ pub enum Line {
     FocusElement {
         n: u32,
     },
+    /// `copy X Y W H`: that part of the screen to the clipboard as a picture.
+    /// Posts no input events, but it changes the clipboard.
+    Copy {
+        x: i64,
+        y: i64,
+        w: i64,
+        h: i64,
+    },
     /// Open or bring forward an app, or open a folder, by name. Posts no input
     /// events, but it acts.
     Open {
         target: String,
     },
-    /// say, done, note, task, inspect, point: nothing is posted.
+    /// say, done, note, task, inspect: nothing is posted.
     NoInput {
         verb: String,
     },
+    /// A drawing on the user's screen (x-draw): point, box, arrow, label...
+    /// Never posts input; the app's overlay parses and draws the whole line.
+    Draw {
+        verb: String,
+    },
+}
+
+/// Every draw verb (x-draw lines, plus `point` and `highlight`).
+pub const DRAW_VERBS: [&str; 17] = [
+    "point", "box", "highlight", "circle", "ellipse", "line", "arrow", "stroke", "step", "label", "card", "text",
+    "pen", "marker", "erase", "clear", "answer",
+];
+
+/// The area a draw line covers, `[x, y, w, h]` in frame pixels, from its
+/// numbers (options, ids, colors and quoted text are skipped). None for
+/// `#N` lines (the element's frame is used), erase, clear, or too few numbers.
+pub fn draw_bounds(line: &str) -> Option<[f64; 4]> {
+    let (verb, rest) = line.trim().split_once(char::is_whitespace).unwrap_or((line.trim(), ""));
+    let verb = verb.to_ascii_lowercase();
+    // Drop quoted text first: its words are not coordinates.
+    let mut bare = String::new();
+    let mut quoted = false;
+    let mut escaped = false;
+    for c in rest.chars() {
+        match (quoted, escaped, c) {
+            (true, false, '\\') => escaped = true,
+            (_, true, _) => escaped = false,
+            (_, false, '"') => quoted = !quoted,
+            (false, false, c) => bare.push(c),
+            _ => {}
+        }
+    }
+    if bare.split_whitespace().any(|t| t.starts_with('#') && t[1..].parse::<u32>().is_ok()) {
+        return None;
+    }
+    let n: Vec<f64> = tokens(&bare).filter_map(|t| t.parse::<f64>().ok()).filter(|v| v.is_finite()).collect();
+    let bbox = |pts: &[(f64, f64)]| {
+        let (x0, y0) = pts.iter().fold((f64::MAX, f64::MAX), |a, p| (a.0.min(p.0), a.1.min(p.1)));
+        let (x1, y1) = pts.iter().fold((f64::MIN, f64::MIN), |a, p| (a.0.max(p.0), a.1.max(p.1)));
+        [x0, y0, x1 - x0, y1 - y0]
+    };
+    match verb.as_str() {
+        "box" | "highlight" | "ellipse" if n.len() >= 4 => Some([n[0], n[1], n[2], n[3]]),
+        "circle" if n.len() >= 3 => Some([n[0] - n[2], n[1] - n[2], 2.0 * n[2], 2.0 * n[2]]),
+        "line" | "arrow" if n.len() >= 4 => Some(bbox(&[(n[0], n[1]), (n[2], n[3])])),
+        "stroke" if n.len() >= 4 => Some(bbox(&n.chunks_exact(2).map(|p| (p[0], p[1])).collect::<Vec<_>>())),
+        "step" if n.len() >= 3 => Some([n[1] - 14.0, n[2] - 14.0, 28.0, 28.0]),
+        "pen" | "marker" if n.len() >= 4 => {
+            let mut p = (n[0], n[1]);
+            let mut pts = vec![p];
+            for d in n[2..].chunks_exact(2) {
+                p = (p.0 + d[0], p.1 + d[1]);
+                pts.push(p);
+            }
+            Some(bbox(&pts))
+        }
+        // Text and markers start at their point; about a short label's size.
+        "point" | "label" | "card" | "text" | "answer" if n.len() >= 2 => Some([n[0] - 12.0, n[1] - 12.0, 260.0, 64.0]),
+        _ => None,
+    }
 }
 
 pub const MAX_TYPE_CHARS: usize = 2_000;
@@ -114,7 +182,7 @@ impl Line {
         }
     }
     pub fn posts_input(&self) -> bool {
-        !matches!(self, Line::NoInput { .. } | Line::Wait { .. })
+        !matches!(self, Line::NoInput { .. } | Line::Wait { .. } | Line::Draw { .. })
     }
 }
 
@@ -325,6 +393,16 @@ pub fn parse(line: &str) -> Result<Line, String> {
             ms if (0..=MAX_WAIT_MS as i64).contains(&ms) => Line::Wait { ms: ms as u64 },
             _ => return Err("wait out of range".into()),
         },
+        "copy" => {
+            let (x, y, w, h) = (int(toks.next())?, int(toks.next())?, int(toks.next())?, int(toks.next())?);
+            if w < 8 || h < 8 {
+                return Err("copy needs W and H of at least 8".into());
+            }
+            if x < 0 || y < 0 {
+                return Err("copy region starts outside screenshot".into());
+            }
+            Line::Copy { x, y, w, h }
+        }
         "open" => {
             let target = unquote(quoted)?;
             if target.trim().is_empty()
@@ -335,7 +413,8 @@ pub fn parse(line: &str) -> Result<Line, String> {
             }
             Line::Open { target }
         }
-        "inspect" | "say" | "done" | "note" | "task" | "point" => Line::NoInput { verb: verb.into() },
+        "inspect" | "say" | "done" | "note" | "task" => Line::NoInput { verb: verb.into() },
+        v if DRAW_VERBS.contains(&v) => Line::Draw { verb: v.into() },
         "" => return Err("empty line".into()),
         other => return Err(format!("unknown verb {other}")),
     })
@@ -507,5 +586,24 @@ mod tests {
         }
         let long = format!("type \"{}\"", "a".repeat(MAX_TYPE_CHARS + 1));
         assert!(parse(&long).is_err());
+    }
+}
+
+#[cfg(test)]
+mod draw_tests {
+    use super::*;
+
+    #[test]
+    fn draw_lines_parse_and_their_bounds_skip_text_and_options() {
+        assert_eq!(parse("point 5 5").unwrap(), Line::Draw { verb: "point".into() });
+        assert!(!parse("box 1 2 3 4").unwrap().posts_input());
+        assert_eq!(draw_bounds(r#"box 10 20 30 40 "9 9 9 9" color=red keep"#), Some([10.0, 20.0, 30.0, 40.0]));
+        assert_eq!(draw_bounds("circle 50 50 10"), Some([40.0, 40.0, 20.0, 20.0]));
+        assert_eq!(draw_bounds("arrow 30 40 10 20 straight"), Some([10.0, 20.0, 20.0, 20.0]));
+        assert_eq!(draw_bounds("pen 10 10 5 0 0 5"), Some([10.0, 10.0, 5.0, 5.0]));
+        assert_eq!(draw_bounds("step 3 100 100"), Some([86.0, 86.0, 28.0, 28.0]));
+        assert_eq!(draw_bounds(r#"label #4 "Save""#), None, "element lines use the element's frame");
+        assert_eq!(draw_bounds("clear"), None);
+        assert_eq!(draw_bounds("box 1 2"), None);
     }
 }

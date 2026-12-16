@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freefall Settings</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <img src="icon.png" alt="" width="32" height="32">
+  <div>
+    <h1>Freefall</h1>
+    <p class="muted" id="version"></p>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="h-brain">
+    <h2 id="h-brain">Brain</h2>
+    <div class="card">
+      <div class="row status-row">
+        <span class="dot" id="brain-dot" aria-hidden="true"></span>
+        <div class="grow">
+          <div id="brain-line">Checking…</div>
+          <div class="muted small" id="brain-detail" role="status"></div>
+        </div>
+        <button id="restart" type="button">Restart</button>
+        <button id="log" type="button" class="quiet">Show log</button>
+      </div>
+      <label class="row toggle">
+        <input type="checkbox" id="auto-start">
+        <span class="grow">Start the brain automatically<br><span class="muted small">When the brain URL is on this PC and nothing answers there.</span></span>
+      </label>
+      <label class="field">
+        <span>Brain URL</span>
+        <input id="brain-url" type="text" spellcheck="false" autocomplete="off">
+      </label>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-model">
+    <h2 id="h-model">Model</h2>
+    <div class="card">
+      <div class="two">
+        <label class="field">
+          <span>Provider</span>
+          <select id="provider"></select>
+        </label>
+        <label class="field">
+          <span>Model</span>
+          <input id="model" type="text" spellcheck="false" autocomplete="off">
+        </label>
+      </div>
+      <p class="muted small" id="provider-hint"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-voice">
+    <h2 id="h-voice">Voice</h2>
+    <div class="card">
+      <div class="row">
+        <span class="grow">Push to talk<br><span class="muted small">Hold it, speak, let go. The microphone is open only while you hold it.</span></span>
+        <kbd id="talk-keys"></kbd>
+        <button type="button" data-record="talk">Change</button>
+      </div>
+      <div class="row">
+        <span class="grow">Command box<br><span class="muted small">Type a request from any app.</span></span>
+        <kbd id="open-keys"></kbd>
+        <button type="button" data-record="open">Change</button>
+      </div>
+      <p class="small" id="record-note" role="status"></p>
+      <label class="field">
+        <span>Microphone</span>
+        <select id="mic"></select>
+      </label>
+      <label class="row toggle">
+        <input type="checkbox" id="voice-on">
+        <span class="grow">Speak replies<br><span class="muted small">Answers are always written. With this on, Windows also reads them aloud, on this PC. The talk shortcut or Esc twice stops it.</span></span>
+      </label>
+      <div class="row">
+        <label for="rate" class="grow">Speaking speed</label>
+        <input type="range" id="rate" min="0" max="1" step="0.05">
+        <button type="button" id="test-voice">Test</button>
+      </div>
+      <label class="row toggle">
+        <input type="checkbox" id="voice-local">
+        <span class="grow">Voice stays on this PC (Whisper server)<br><span class="muted small">Speech to text through a Whisper server you run on 127.0.0.1:8178. Off: your voice goes to OpenAI (your OpenAI key) for speech to text.</span></span>
+      </label>
+      <label class="field">
+        <span>Language you speak</span>
+        <select id="language"></select>
+      </label>
+      <div class="field">
+        <span>On-device speech models</span>
+        <p class="muted small" id="models-note"></p>
+        <div id="models"></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-live">
+    <h2 id="h-live">Live</h2>
+    <div class="card">
+      <label class="field">
+        <span>Live model</span>
+        <select id="live-provider"></select>
+      </label>
+      <p class="muted small">Turn Live on in the popover. It needs that company's key below (Gemini or OpenAI). The model's voice plays only with Speak replies on.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-privacy">
+    <h2 id="h-privacy">Privacy</h2>
+    <div class="card">
+      <label class="row toggle">
+        <input type="checkbox" id="memory-on">
+        <span class="grow">Memory<br><span class="muted small">Your recent tasks and stated preferences ("remember that I use Edge") go with your requests so the model knows them. Kept only on this PC; never passwords or keys.</span></span>
+      </label>
+      <div class="field">
+        <span>What Freefall remembers</span>
+        <ul id="memory-list" class="small"></ul>
+        <div><button type="button" id="memory-clear">Forget everything</button></div>
+      </div>
+      <div class="field">
+        <span>Notes for one app</span>
+        <p class="muted small">Instructions the model follows in one app only (for example "In Excel, always use the Data sheet"). They are used in Private mode for that app.</p>
+        <div id="notes-list" class="small"></div>
+        <div class="row-tight" style="gap:8px">
+          <select id="note-app" aria-label="App"></select>
+          <input type="text" id="note-text" placeholder="Add a note for this app" aria-label="Note">
+          <button type="button" id="note-add">Add</button>
+        </div>
+        <p class="small" id="notes-status" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-keys">
+    <h2 id="h-keys">API keys</h2>
+    <p class="muted small">Saved in Windows Credential Manager for your account on this PC. Freefall hands a key only to the brain it starts itself, as an environment variable, never in a file or log.</p>
+    <div class="card" id="keys"></div>
+  </section>
+
+  <section aria-labelledby="h-safety">
+    <h2 id="h-safety">Safety</h2>
+    <div class="card">
+      <label class="row toggle">
+        <input type="checkbox" id="drive-consent">
+        <span class="grow">Allow Drive mode<br><span class="muted small">Drive uses your real mouse and keyboard, in any app. Touching the mouse or keyboard takes over at once; press Esc twice to stop everything. Without this, Drive runs as Background.</span></span>
+      </label>
+      <div class="row">
+        <label for="countdown" class="grow">Time to answer a confirmation<br><span class="muted small">Before sending, deleting, paying or entering a password, Freefall asks. No answer in time means no.</span></label>
+        <select id="countdown"></select>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-general">
+    <h2 id="h-general">General</h2>
+    <div class="card">
+      <label class="row toggle">
+        <input type="checkbox" id="login">
+        <span class="grow">Open at login<br><span class="muted small">Starts Freefall in the tray when you sign in to Windows.</span></span>
+      </label>
+      <label class="row toggle">
+        <input type="checkbox" id="show-buddy">
+        <span class="grow">Show the companion<br><span class="muted small">A dot next to your pointer that shows what Freefall is doing and flies to where it is about to act.</span></span>
+      </label>
+      <div class="row">
+        <span class="grow">Setup<br><span class="muted small">The first-run steps: model and key, what is sent, Windows checks, voice, practice.</span></span>
+        <button type="button" id="setup">Run setup again</button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-about" id="about">
+    <h2 id="h-about">About and updates</h2>
+    <div class="card">
+      <div class="row">
+        <span class="grow">Freefall <span id="about-version"></span><br><span class="muted small" id="update-status">Updates are checked only when you ask, or daily if you turn that on.</span></span>
+        <button type="button" id="update-check">Check for updates</button>
+      </div>
+      <div class="row" id="update-avail" hidden>
+        <span class="grow" id="update-text"></span>
+        <button type="button" class="quiet" id="update-notes">Release notes</button>
+        <button type="button" class="primary" id="update-install">Download and install</button>
+      </div>
+      <label class="row toggle">
+        <input type="checkbox" id="update-daily">
+        <span class="grow">Check daily<br><span class="muted small">Once a day, one request to GitHub with no account or machine id. Updates install only when you click.</span></span>
+      </label>
+      <div class="row" id="rollback-row" hidden>
+        <span class="grow" id="rollback-text"></span>
+        <button type="button" id="rollback">Roll back</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="error" id="error" role="alert" hidden></p>
+</main>
+<script src="settings.js"></script>
+<script src="settings-voice.js"></script>
+<script src="settings-privacy.js"></script>
+<script src="settings-about.js"></script>
+</body>
+</html>

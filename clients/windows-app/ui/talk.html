@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freefall listening</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  body { display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--card); user-select: none; }
+  .mic { width: 14px; height: 14px; border-radius: 50%; background: var(--muted); flex: none; }
+  .mic.live { background: var(--bad); }
+  .mic.busy { background: var(--warn); }
+  .mic.ok { background: var(--ok); }
+  #text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meter { width: 64px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; flex: none; }
+  .meter div { height: 100%; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+</style>
+</head>
+<body>
+<span class="mic" id="mic" aria-hidden="true"></span>
+<span id="text" role="status" aria-live="polite">Listening</span>
+<span class="meter" id="meter"><div id="level"></div></span>
+<script src="talk.js"></script>
+</body>
+</html>

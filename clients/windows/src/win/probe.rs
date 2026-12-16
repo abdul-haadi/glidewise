@@ -4,6 +4,7 @@
 
 use std::ffi::c_void;
 
+use freefall_client_core::privacy::TargetBinding;
 use freefall_client_core::privacy::{ProcessProbe, WindowInfo};
 use windows::Win32::Foundation::{CloseHandle, FILETIME, HANDLE, HWND, LPARAM, RECT, WAIT_TIMEOUT};
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
@@ -200,6 +201,18 @@ pub struct WinProbe;
 impl ProcessProbe for WinProbe {
     fn start_time(&self, pid: u32) -> Option<u64> {
         start_time(pid)
+    }
+
+    /// The foreground window's app (a Store app's own process, not its frame host).
+    fn frontmost(&self) -> Option<TargetBinding> {
+        use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+        // SAFETY: no arguments; a null window means nothing is in front.
+        let h = unsafe { GetForegroundWindow() };
+        if h.0.is_null() {
+            return None;
+        }
+        let (pid, _) = owner_of(h);
+        Some(TargetBinding { pid, start_time: start_time(pid)? })
     }
 }
 

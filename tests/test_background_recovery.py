@@ -202,6 +202,10 @@ def test_recoverable_table_and_prompts():
         == (RECOVERY_HINTS["background_focus"])
     )
     assert recoverable("background_focus: x", "drive") is None  # never in Drive: fail closed
+    # Windows: posted keys carry no Ctrl/Alt/Win, so the planner clicks or opens instead.
+    shortcut = recoverable("background_shortcut: shortcuts with Ctrl, Alt, Shift or Win do not reach", "background")
+    assert shortcut == RECOVERY_HINTS["background_shortcut"] and 'open "App name"' in shortcut
+    assert recoverable("background_shortcut: x", "drive") is None
     for mode in ("drive", "guide"):
         assert recoverable("no_target_app", mode) is None
     for error in ("stale_target", "open_failed", "", None, "deny"):
