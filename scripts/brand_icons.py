@@ -87,7 +87,7 @@ def svg(wordmark: bool, dark: bool = False) -> str:
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3400 1024">'
         f"<g>{icon}</g>"
         f'<text x="1220" y="690" font-family="Segoe UI Variable Display, Segoe UI, Inter, system-ui, sans-serif" '
-        f'font-size="560" font-weight="650" letter-spacing="-12" fill="{ink}">Glidewise</text></svg>\n'
+        f'font-size="560" font-weight="650" textLength="2060" lengthAdjust="spacingAndGlyphs" fill="{ink}">Glidewise</text></svg>\n'
     )
 
 
